@@ -68,12 +68,12 @@ put(tree, cyl(.24, .3, .7, 8), WOOD, 0, .35, 0);
 const star = put(tree, new T.OctahedronGeometry(.3), lit('#ffd257', 1), 0, 4.05, 0); star.scale.set(1, 1.35, .6); const starH = halo(tree, '#ffc04d', 0, 4.05, 0, 2.2);
 poke(tree, () => { cheer = 1; chime([523, 659, 784, 1047]); tip('Pretty lights activated.'); });
 
-// presents under the tree: tap one and something pops out, tap again to close it. One of them is the camera.
-const minis = []; let foundCam = store.get('isle-cam') === '1';
+// presents under the tree: tap one and something pops out, tap again to close it
+const minis = [];
 {
   const eyes = (g, y, z, w = .05) => { for (const k of [-1, 1]) put(g, ball(.022), COAL, k * w, y, z); }, PINK = M('#ff9fb6'), TEDDY = M('#c98a5a'), YEL = M('#ffd257');
   const THINGS = {
-    camera: g => { put(g, cube(.46, .3, .16), RED, 0, .17, 0); put(g, cube(.47, .09, .17), WHITE, 0, .17, 0); put(g, cyl(.11, .11, .1, 14), COAL, 0, .17, .11, Math.PI / 2); put(g, cyl(.07, .07, .11, 14), M('#5a62b8', { shininess: 80 }), 0, .17, .115, Math.PI / 2); put(g, cube(.1, .06, .08), GOLD, -.14, .34, 0); put(g, cube(.09, .05, .02), lit('#ffffff', .8), .15, .28, .085); },
+    ginger: g => { const B = M('#b8763f'); put(g, ball(.13, 2), B, 0, .42, 0).scale.z = .5; put(g, cube(.2, .24, .11), B, 0, .21, 0); for (const k of [-1, 1]) { put(g, cube(.2, .09, .1), B, k * .15, .27, 0, 0, 0, k * .35); put(g, cube(.1, .17, .1), B, k * .07, .07, 0, 0, 0, k * .2); put(g, cube(.03, .1, .11), WHITE, k * .2, .285, 0, 0, 0, k * .35); } for (const y of [.17, .26]) put(g, ball(.022), RED, 0, y, .06); eyes(g, .45, .065); put(g, cube(.09, .02, .02), WHITE, 0, .38, .065); },
     bear: g => { put(g, ball(.17, 2), TEDDY, 0, .15, 0); put(g, ball(.14, 2), TEDDY, 0, .39, 0); for (const k of [-1, 1]) { put(g, ball(.055, 1), TEDDY, k * .1, .5, 0); put(g, ball(.06, 1), TEDDY, k * .17, .2, .06); } put(g, ball(.06, 1), WHITE, 0, .36, .11); put(g, ball(.02), COAL, 0, .38, .17); eyes(g, .43, .12); },
     cocoa: g => { put(g, cyl(.15, .13, .26, 12), M('#3a9ad9'), 0, .14, 0); put(g, new T.TorusGeometry(.08, .025, 6, 10), M('#3a9ad9'), .17, .14, 0); put(g, cyl(.13, .13, .02, 12), M('#6b3f2e'), 0, .27, 0); put(g, cube(.08, .07, .08), WHITE, -.03, .3, .03, 0, .4); put(g, cube(.07, .06, .07), PINK, .05, .3, -.03, 0, .9); },
     socks: g => { for (const k of [-1, 1]) { const s = G(g, k * .11, 0, 0, -.5 + k * .1); put(s, cube(.12, .3, .12), RED, 0, .23, 0); put(s, cube(.14, .07, .14), WHITE, 0, .4, 0); put(s, cube(.12, .11, .24), RED, 0, .07, .07); put(s, cube(.125, .115, .07), WHITE, 0, .07, .17); } },
@@ -82,15 +82,15 @@ const minis = []; let foundCam = store.get('isle-cam') === '1';
     star: g => { const s = put(g, new T.OctahedronGeometry(.19), lit('#ffd257', 1), 0, .26, 0); s.scale.set(1, 1.3, .6); halo(g, '#ffc04d', 0, .26, 0, 1.1, .7); },
     chick: g => { put(g, ball(.16, 2), M('#8d93a8'), 0, .16, 0).scale.set(1, 1.1, .9); put(g, ball(.12, 2), WHITE, 0, .15, .06); put(g, ball(.12, 2), COAL, 0, .38, 0); for (const k of [-1, 1]) put(g, ball(.045), WHITE, k * .055, .4, .085); eyes(g, .4, .125, .055); put(g, new T.ConeGeometry(.03, .08, 6), ORANGE, 0, .36, .14, Math.PI / 2); }
   };
-  const SAY = { camera: 'A camera! This one is really yours. Open it and use it.', bear: 'A bear. He already loves you.', cocoa: 'Hot cocoa. Careful, it’s from the North Pole.', socks: 'Socks. Congratulations, you’re an adult now.', duck: 'A duck. No further explanation was given.', globe: 'A tiny winter. Please don’t shake it, people live there.', star: 'A spare star, for the days yours feels dim.', chick: 'Tiny noot.' };
-  const SING = { bear: () => chime([330, 392, 494]), cocoa: () => chime([440, 554, 659]), socks: () => chime([392, 370, 349, 330], .1, .16), duck: () => { for (const w of [0, .17]) tone(520, .13, .16, w, 'sawtooth'); }, globe: () => chime([1319, 1568, 1976, 2637], .05), star: () => chime([784, 988, 1175, 1568], .08), chick: () => { noot(0, .14); noot(.2, .24); }, camera: () => { noise(.05, 2600, 1400, .5); chime([523, 659, 784, 1047, 1319], .1); } };
-  [['camera', -.2, 1.28, .56, .44, .1, '#e23d5b', '#ffd257'], ['bear', -1.02, .98, .5, .56, .35, '#3a9ad9', '#fff8f0'], ['duck', .56, 1.22, .46, .36, -.25, '#ffb23d', '#e23d5b'], ['socks', 1.22, .72, .52, .46, -.5, '#5b4fc4', '#ff9fb6'], ['cocoa', 1.62, -.2, .46, .5, -1.2, '#fff1e0', '#e23d5b'], ['star', -1.5, -1.75, .48, .42, 2.4, '#ff8fab', '#fff8f0'], ['chick', -.35, -2.5, .56, .48, 3.1, '#2fa39a', '#ffd257'], ['globe', .95, -2.15, .5, .42, 2.6, '#c22b48', '#fff8f0']].forEach(([kind, x, z, w, h, ry, a, b], i) => {
+  const SAY = { ginger: 'A gingerbread man. He hopes you already ate.', bear: 'A bear. He already loves you.', cocoa: 'Hot cocoa. Careful, it’s from the North Pole.', socks: 'Socks. Congratulations, you’re an adult now.', duck: 'A duck. No further explanation was given.', globe: 'A tiny winter. Please don’t shake it, people live there.', star: 'A spare star, for the days yours feels dim.', chick: 'Tiny noot.' };
+  const SING = { bear: () => chime([330, 392, 494]), cocoa: () => chime([440, 554, 659]), socks: () => chime([392, 370, 349, 330], .1, .16), duck: () => { for (const w of [0, .17]) tone(520, .13, .16, w, 'sawtooth'); }, globe: () => chime([1319, 1568, 1976, 2637], .05), star: () => chime([784, 988, 1175, 1568], .08), chick: () => { noot(0, .14); noot(.2, .24); }, ginger: () => chime([523, 659, 587, 784], .09, .08) };
+  [['ginger', -.2, 1.28, .56, .44, .1, '#e23d5b', '#ffd257'], ['bear', -1.02, .98, .5, .56, .35, '#3a9ad9', '#fff8f0'], ['duck', .56, 1.22, .46, .36, -.25, '#ffb23d', '#e23d5b'], ['socks', 1.22, .72, .52, .46, -.5, '#5b4fc4', '#ff9fb6'], ['cocoa', 1.62, -.2, .46, .5, -1.2, '#fff1e0', '#e23d5b'], ['star', -1.5, -1.75, .48, .42, 2.4, '#ff8fab', '#fff8f0'], ['chick', -.35, -2.5, .56, .48, 3.1, '#2fa39a', '#ffd257'], ['globe', .95, -2.15, .5, .42, 2.6, '#c22b48', '#fff8f0']].forEach(([kind, x, z, w, h, ry, a, b], i) => {
     const g = G(isle, x, 0, z, ry), pa = M(a), ri = M(b), lid = G(g, 0, h, -w / 2), item = G(g);
     put(g, cube(w, h, w), pa, 0, h / 2, 0); put(g, cube(w * .86, .02, w * .86), COAL, 0, h, 0); put(g, cube(w * .2, h, w + .02), ri, 0, h / 2, 0); put(g, cube(w + .02, h, w * .2), ri, 0, h / 2, 0);
     put(lid, cube(w + .07, .1, w + .07), pa, 0, .05, w / 2); put(lid, cube(w * .2, .11, w + .09), ri, 0, .05, w / 2); put(lid, cube(w + .09, .11, w * .2), ri, 0, .05, w / 2); for (const k of [-1, 1]) put(lid, new T.TorusGeometry(.08, .028, 5, 9), ri, k * .085, .17, w / 2, 0, .4 * k, k * .5);
     THINGS[kind](item); item.visible = false; const hit = put(g, ball(.45), SNOW, 0, h * .6, 0); hit.visible = false; // bigger invisible target for thumbs
     const m = { g, lid, item, h, ry, kind, on: 0, k: 0, v: 0, hop: 0, wig: 0 }; minis.push(m);
-    poke(g, () => { m.on = 1 - m.on; m.hop = 1; if (!m.on) { tone(140, .12, .25, 0, 'square'); return; } const p = g.getWorldPosition(V(0, 0, 0)); p.y += h; burst(p, 18, 2.4); SING[kind](); tip(SAY[kind]); if (kind === 'camera') { foundCam = true; store.set('isle-cam', '1'); if (state === 'isle') $('camlink').hidden = false; } });
+    poke(g, () => { m.on = 1 - m.on; m.hop = 1; if (!m.on) { tone(140, .12, .25, 0, 'square'); return; } const p = g.getWorldPosition(V(0, 0, 0)); p.y += h; burst(p, 18, 2.4); SING[kind](); tip(SAY[kind]); });
   });
 }
 function moveMinis(dt, t) {
@@ -187,6 +187,24 @@ function placeCard() { // fly 0: inside the box, 1: held up to the camera
   const top = fly > .36; fMat.depthTest = bMat.depthTest = !top; shade.material.opacity = .72 * hold;
 }
 
+/* ---------- the last present: a real camera, floating in front of the view ---------- */
+const kp = G(cam, 0, 9, -5), kHalo = halo(cam, '#ffcf80', 0, .15, -5.6, 5, 0); let kIn = 0, kZoom = 0, kSpin = 0;
+{
+  const S = (c, o) => new T.MeshPhongMaterial(Object.assign({ color: C(c), shininess: 40, specular: C('#554450'), emissive: C(c), emissiveIntensity: .16 }, o)), red = S('#d92f50'), cream = S('#fff3e2'), dark = S('#1c1930', { shininess: 90 }), gold = S('#ffc94d', { shininess: 90 }), glass = S('#4a53b8', { shininess: 160, specular: C('#ffffff') });
+  const slab = (w, h, d, r) => { const s = new T.Shape(), x = w / 2, y = h / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.absarc(x - r, -y + r, r, -Math.PI / 2, 0); s.lineTo(x, y - r); s.absarc(x - r, y - r, r, 0, Math.PI / 2); s.lineTo(-x + r, y); s.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI); s.lineTo(-x, -y + r); s.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5); const g = new T.ExtrudeGeometry(s, { depth: d, bevelThickness: .035, bevelSize: .035, bevelSegments: 4, curveSegments: 10 }); g.translate(0, 0, -d / 2); return g; };
+  const ring = (r, h, m, z, r2 = r) => put(kp, cyl(r, r2, h, 40), m, 0, -.04, z, Math.PI / 2);
+  put(kp, slab(1.56, .96, .34, .16), red); put(kp, slab(1.575, .24, .345, .03), cream, 0, -.04, 0);
+  ring(.4, .14, dark, .26, .43); ring(.35, .12, cream, .34); ring(.31, .16, dark, .37); ring(.225, .17, glass, .372); ring(.11, .172, S('#1a1c4a', { shininess: 160 }), .374); put(kp, ball(.045, 3), lit('#ffffff', 1), -.085, .06, .455);
+  put(kp, slab(.36, .16, .06, .03), dark, .52, .32, .2); const bulb = put(kp, slab(.29, .09, .04, .02), lit('#fff6d8', .8), .52, .32, .235); bulb.name = 'bulb'; put(kp, slab(.24, .14, .06, .03), dark, -.06, .4, .2);
+  put(kp, cyl(.1, .1, .1, 24), gold, -.52, .56, 0); put(kp, cyl(.13, .13, .05, 24), dark, -.52, .52, 0); put(kp, cyl(.12, .12, .07, 16), dark, .5, .53, 0);
+  put(kp, slab(.5, .3, .04, .03), dark, 0, .16, -.21); for (const k of [-1, 1]) { put(kp, new T.TorusGeometry(.055, .018, 8, 16), gold, k * .83, .3, 0); put(kp, new T.TorusGeometry(.13, .042, 8, 18), gold, -.6 + k * .13, .3, .25, 0, 0, k * .45); put(kp, cube(.07, .22, .02), gold, -.6 + k * .07, .16, .24, 0, 0, k * .35); } put(kp, ball(.065, 2), gold, -.6, .29, .27); // tied with a gift bow
+  kp.traverse(o => { if (o.isMesh) { o.material.transparent = true; o.renderOrder = 12; o.castShadow = o.receiveShadow = false; } }); kHalo.renderOrder = 11; kHalo.material.depthTest = false; kp.visible = false;
+}
+function placeKeep(t) {
+  const H = 10 * Math.tan(cam.fov * Math.PI / 360), W = H * cam.aspect, s = Math.min(W * .74, H * .56) / 1.72, k = out(kIn);
+  kp.position.set(0, H * .07 + (1 - k) * H * .9 + Math.sin(t * 1.6) * .05 * live + kZoom * .04, -5); kp.scale.setScalar(s * (1 + inn(kZoom) * 6)); kp.rotation.set((-ptr.y * .15 + .1) * (1 - kZoom), ((1 - k) * TAU * 1.5 + kSpin + ptr.x * .25 + Math.sin(t * .9) * .3 * (live || .3)) * (1 - kZoom), Math.sin(t * 1.1) * .05 * live * (1 - kZoom)); kHalo.material.opacity = k * (.5 + .12 * Math.sin(t * 2)); kHalo.position.y = H * .07; kHalo.scale.setScalar(s * 3.6);
+}
+
 /* ---------- snow and confetti ---------- */
 const SN = 420, sp = new Float32Array(SN * 3), sg = new T.BufferGeometry(); for (let i = 0; i < SN; i++) { sp[i * 3] = (rnd() - .5) * 18; sp[i * 3 + 1] = rnd() * 14 - 4; sp[i * 3 + 2] = (rnd() - .5) * 18; } sg.setAttribute('position', new T.BufferAttribute(sp, 3));
 scene.add(new T.Points(sg, new T.PointsMaterial({ map: glowTex, size: .13, transparent: true, depthWrite: false, opacity: .9 })));
@@ -215,7 +233,7 @@ const setMute = m => { muted = m; store.set('isle-mute', m ? '1' : '0'); $('mute
 
 /* ---------- flow: hello, isle, drop, gift, open, result ---------- */
 let state = 'hello', busy = true, now = { quote: '', pic: 0 }; const imgs = {};
-const tip = s => { $('tip').textContent = s; }, go = t => { $('go').hidden = !t; $('go').textContent = t || ''; $('camlink').hidden = !(foundCam && t === 'Call Santa'); };
+const tip = s => { $('tip').textContent = s; }, go = t => { $('go').hidden = !t; $('go').textContent = t || ''; };
 const packs = {}, getPack = n => PACKS[n] ? Promise.resolve() : packs[n] || (packs[n] = new Promise((r, j) => { const s = document.createElement('script'); s.src = `pictures/photos-${n + 1}.js`; s.onload = r; s.onerror = () => { delete packs[n]; s.remove(); j(new Error('pack ' + n)); }; document.head.append(s); })); // pictures download in small packs, only when needed
 const load = i => imgs[i] || (imgs[i] = getPack(Math.floor(i / PACK_SIZE)).then(() => new Promise((r, j) => { const m = new Image(); m.onload = () => r(m); m.onerror = j; m.src = PACKS[Math.floor(i / PACK_SIZE)][i % PACK_SIZE]; })).catch(e => { delete imgs[i]; throw e; }));
 async function begin() { if (state !== 'hello') return; state = 'start'; audioOn(); $('hello').classList.add('off'); $('mute').hidden = false; faceFront(); chime([392, 494, 587, 784]); await goView('isle', 2.4); document.querySelector('h1').classList.remove('off'); ready(); }
@@ -248,10 +266,20 @@ async function open() {
   state = 'open'; go(); tip(''); paint(await load(now.pic), now.quote); fly = 0; card.visible = true; placeCard();
   chime([523, 659, 784, 1047, 1319], .12, .07); noise(.6, 400, 4000, .25); burst(V(gift.position.x, 1, gift.position.z), 90, 4.6);
   tw(1.1, k => { lid.position.set(k * 1.5, .82 + Math.sin(k * 2.3) * 2.1, -k * 1.6); lid.rotation.set(-k * 5, 0, -k * 4); }, lin); tw(.5, k => { beam.material.opacity = k * .9; });
-  await tw(2.6, k => { fly = k; }, lin); tw(.5, k => { beam.material.opacity = .9 * (1 - k); }); tip(''); $('read').textContent = now.quote.replace(' | ', ', from '); $('after').hidden = false; state = 'result'; busy = false;
+  await tw(2.6, k => { fly = k; }, lin); tw(.5, k => { beam.material.opacity = .9 * (1 - k); }); tip(''); $('read').textContent = now.quote.replace(' | ', ', from '); $('more').classList.remove('on'); $('after').hidden = false; state = 'result'; busy = false; const r = now; wait(2.4).then(() => { if (now === r && state === 'result') { $('more').classList.add('on'); chime([784, 988], .06); } }); // time to read the quote first
 }
+async function more() { // the card leaves and the camera drops in
+  if (state !== 'result' || busy) return; busy = true; state = 'more'; $('after').hidden = true; tip('Wait, there’s more…'); noise(.3, 1500, 500, .15); const y = card.position.clone(), upv = V(0, 1, 0).applyQuaternion(cam.quaternion);
+  await tw(.5, k => { card.position.copy(y).addScaledVector(upv, k * 5); }, inn); card.visible = false; await wait(.5); kIn = kZoom = kSpin = 0; kp.visible = kHalo.visible = true; bells(8); chime([523, 659, 784, 1047, 1319, 1568], .1, .12); await tw(1.9, k => { kIn = k; }, lin); burst(V(0, -.6, -5.4).applyMatrix4(cam.matrixWorld), 60, 3);
+  tip('One last present, and this one is yours to keep. Tap the camera.'); $('read').textContent = 'A camera appears.'; $('last').hidden = false; state = 'camera'; busy = false;
+}
+async function takeCam() { // zoom into the lens, flash, then the Keepsake page
+  if (state !== 'camera' || busy) return; busy = true; $('last').hidden = true; tip(''); noise(.05, 2600, 1400, .6); const z = tw(.55, k => { kZoom = k; }, inn); await wait(.32); $('flash').classList.add('on'); noise(.06, 1300, 900, .5); await z; $('camlink').click(); setTimeout(camBack, 1500);
+}
+function camBack() { if (state !== 'camera') return; kZoom = 0; $('flash').classList.remove('on'); $('last').hidden = false; tip('One last present, and this one is yours to keep. Tap the camera.'); busy = false; }
 async function again() {
-  if (state !== 'result' || busy) return; busy = true; $('after').hidden = true; const s = card.scale.x, y = card.position.clone(); state = 'leave'; noise(.3, 1500, 500, .15); const upv = V(0, 1, 0).applyQuaternion(cam.quaternion);
+  if (busy) return; if (state === 'camera') { busy = true; state = 'leave'; $('last').hidden = true; tip(''); noise(.3, 1500, 500, .15); await tw(.5, k => { kIn = 1 - k; shade.material.opacity = .72 * (1 - k); }, inn); kp.visible = kHalo.visible = false; gift.visible = false; await goView('isle', 1.1); callSanta(); return; }
+  if (state !== 'result') return; busy = true; $('after').hidden = true; const s = card.scale.x, y = card.position.clone(); state = 'leave'; noise(.3, 1500, 500, .15); const upv = V(0, 1, 0).applyQuaternion(cam.quaternion);
   await tw(.5, k => { card.position.copy(y).addScaledVector(upv, k * 5); shade.material.opacity = .72 * (1 - k); }, inn); card.visible = false; tw(.4, k => { gift.scale.setScalar(Math.max(.01, 1 - k)); }).then(() => { gift.visible = false; gift.scale.setScalar(1); }); await goView('isle', 1.1); callSanta();
 }
 function doAct() { if (busy) return; if (state === 'isle') callSanta(); else if (state === 'gift') shake(); }
@@ -268,11 +296,11 @@ $('save').onclick = () => { const u = story().toDataURL('image/jpeg', .92); $('s
 /* ---------- pointer ---------- */
 const ray = new T.Raycaster(), ptr = { x: 0, y: 0, d: 0, sx: 0, sy: 0, lx: 0, m: 0 }, cv = $('gl'), norm = e => { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = 1 - e.clientY / innerHeight * 2; };
 cv.addEventListener('pointerdown', e => { norm(e); Object.assign(ptr, { d: 1, sx: e.clientX, sy: e.clientY, lx: e.clientX, m: 0 }); try { cv.setPointerCapture(e.pointerId); } catch (x) {} audioOn(); });
-cv.addEventListener('pointermove', e => { norm(e); if (!ptr.d) return; ptr.m = Math.max(ptr.m, Math.hypot(e.clientX - ptr.sx, e.clientY - ptr.sy)); const dx = e.clientX - ptr.lx; ptr.lx = e.clientX; if ((state === 'isle' || state === 'gift') && ptr.m > 8) { spin = -dx * 5 / Math.min(innerWidth, 900); yawT += spin; } });
-cv.addEventListener('pointerup', () => { if (!ptr.d) return; ptr.d = 0; if (ptr.m > 8) return; if (state === 'isle' || state === 'gift') { ray.setFromCamera(ptr, cam); const h = ray.intersectObjects(act3.filter(o => state === 'isle' ? gift.visible || !gift.getObjectById(o.id) : true))[0]; if (h) h.object.userData.f(); } });
+cv.addEventListener('pointermove', e => { norm(e); if (!ptr.d) return; ptr.m = Math.max(ptr.m, Math.hypot(e.clientX - ptr.sx, e.clientY - ptr.sy)); const dx = e.clientX - ptr.lx; ptr.lx = e.clientX; if (state === 'camera') kSpin += dx * .012; if ((state === 'isle' || state === 'gift') && ptr.m > 8) { spin = -dx * 5 / Math.min(innerWidth, 900); yawT += spin; } });
+cv.addEventListener('pointerup', () => { if (!ptr.d) return; ptr.d = 0; if (ptr.m > 8) return; if (state === 'camera') { ray.setFromCamera(ptr, cam); if (ray.intersectObjects(kp.children).length) takeCam(); return; } if (state === 'isle' || state === 'gift') { ray.setFromCamera(ptr, cam); const h = ray.intersectObjects(act3.filter(o => state === 'isle' ? gift.visible || !gift.getObjectById(o.id) : true))[0]; if (h) h.object.userData.f(); } });
 cv.addEventListener('pointercancel', () => { ptr.d = 0; });
 addEventListener('keydown', e => { if (state === 'isle' && !$('story').open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) yawT += e.key === 'ArrowLeft' ? -.4 : .4; });
-$('start').onclick = begin; $('go').onclick = doAct; $('again').onclick = again; $('close').onclick = () => $('story').close(); $('mute').onclick = () => { audioOn(); setMute(!muted); }; addEventListener('resize', size);
+$('start').onclick = begin; $('go').onclick = doAct; $('again').onclick = $('again2').onclick = again; $('more').onclick = more; addEventListener('pageshow', e => { if (e.persisted) camBack(); }); $('close').onclick = () => $('story').close(); $('mute').onclick = () => { audioOn(); setMute(!muted); }; addEventListener('resize', size);
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 
 /* ---------- loop ---------- */
@@ -293,6 +321,7 @@ function frame(ms) {
   if (live) { for (let i = 0; i < SN; i++) { sp[i * 3 + 1] -= dt * (.45 + i % 5 * .1); sp[i * 3] += Math.sin(t + i) * dt * .12; if (sp[i * 3 + 1] < -4) sp[i * 3 + 1] = 10; } sg.attributes.position.needsUpdate = true; }
   bits.forEach((b, i) => { if (b.l > 0) { b.l -= dt; b.vy -= 5 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; dummy.position.set(b.x, b.y, b.z); dummy.rotation.set(b.r + t * 6, b.r * 2 + t * 4, b.r); dummy.scale.setScalar(Math.min(1, Math.max(0, b.l) * 2)); } else dummy.scale.setScalar(0); dummy.updateMatrix(); conf.setMatrixAt(i, dummy.matrix); }); conf.instanceMatrix.needsUpdate = true;
   if (state === 'open' || state === 'result') { const f = state === 'result' ? 1 : 0; tx += (f * (ptr.x * .32 + Math.sin(t * .9) * .06 * live) - tx) * Math.min(1, dt * 6); ty += (f * (-ptr.y * .18 + Math.cos(t * .7) * .03 * live) - ty) * Math.min(1, dt * 6); placeCard(); }
+  if (kp.visible) placeKeep(t);
   ren.render(scene, cam);
 }
 size(); setMute(muted); requestAnimationFrame(frame);
