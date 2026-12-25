@@ -66,6 +66,7 @@ button:hover,.btn:hover{background:#b8213f}button:active,.btn:active{transform:s
 #strip svg{width:52px;height:38px}
 #mode{justify-self:center;display:flex;background:rgba(0,0,0,.16);border-radius:999px;padding:3px}
 #mode button{background:none;color:inherit;font:600 15px/1 Outfit,sans-serif;min-height:38px;padding:0 20px}#mode button[aria-pressed=true]{background:var(--night);color:var(--snow)}
+.seg{display:flex;background:#e4dcf2;border-radius:999px;padding:4px;margin:14px 0 4px}.seg button{flex:1;background:none;color:var(--night);font-size:18px;min-height:46px}.seg button[aria-pressed=true]{background:var(--night);color:var(--snow)}
 #row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
 #shut{width:84px;height:84px;padding:0;border-radius:50%;background:var(--berry);border:6px solid var(--snow);box-shadow:0 5px 0 rgba(0,0,0,.3),inset 0 -6px 0 rgba(0,0,0,.18);transition:.1s}
 #shut:hover{background:var(--berry)}#shut:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.3)}#shut.rec{border-radius:26px}
@@ -125,8 +126,8 @@ ol{padding-left:22px;margin:0 0 16px}li{margin:6px 0}
 
 <dialog id="roll"><div class="head"><h2>Your film roll</h2><button class="alt" data-x>Close</button></div><p id="rolltip"></p><div id="grid"></div></dialog>
 <dialog id="view"><div id="media"></div><p id="vtip" style="text-align:center"></p><div class="acts"><button id="save">Save to phone</button><button class="alt" id="share">Share</button><button class="alt" id="del">Delete</button><button class="alt" data-x>Close</button></div></dialog>
-<dialog id="info"><div class="head"><h2>Keep the camera</h2><button class="alt" data-x>Close</button></div><div id="how"></div><div class="acts"><button id="inst" hidden>Install the camera</button><button class="alt" id="pick">Use a photo I already have</button><button class="alt" id="again">Read the letter again</button></div></dialog>
+<dialog id="info"><div class="head"><h2>Install the app</h2><button class="alt" data-x>Close</button></div><div id="os" class="seg"><button data-os="ios">iPhone</button><button data-os="android">Android</button></div><div id="how"></div><div class="acts"><button id="inst" hidden>Install the camera</button><button class="alt" id="pick">Use a photo I already have</button><button class="alt" id="again">Read the letter again</button></div></dialog>
 <input type="file" id="file" accept="image/*" class="sr" tabindex="-1" aria-hidden="true">
-<script src="camera.js?v=12252113"></script>
+<script src="camera.js?v=12252120"></script>
 </body>
 </html>

@@ -160,7 +160,7 @@ put(lid, cube(1.2, .2, 1.2), paper); for (const k of [-1, 1]) put(lid, new T.Tor
   const n = 10; for (let i = 0; i < n; i++) put(chute, new T.SphereGeometry(1.25, 2, 6, i / n * TAU, TAU / n, 0, Math.PI * .42), M(i % 2 ? '#fff8f0' : '#e23d5b', { side: T.DoubleSide }), 0, 1.35, 0);
   for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, s = V(Math.cos(a) * 1.2, 1.65, Math.sin(a) * 1.2), l = s.length(), o = put(chute, cyl(.012, .012, l, 4), WHITE, s.x / 2, s.y / 2, s.z / 2); o.quaternion.setFromUnitVectors(V(0, 1, 0), s.clone().normalize()); o.castShadow = false; }
 }
-const beam = halo(gift, '#ffd98a', 0, 1, 0, 4, 0); gift.visible = false;
+const beam = halo(gift, '#ffc870', 0, .72, 0, 1.7, 0); gift.visible = false;
 gift.traverse(o => { if (o.isMesh) { o.userData.f = () => doAct(); act3.push(o); } });
 
 /* ---------- the card: picture on top, quote underneath ---------- */
@@ -168,10 +168,10 @@ const CW = 860, CH = 1300, front = canvas(CW, CH), fx = front.getContext('2d'), 
 const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
 const wrap = (g, s, w) => { const L = ['']; for (const x of s.split(' ')) { const t = L[L.length - 1] ? L[L.length - 1] + ' ' + x : x; if (g.measureText(t).width > w && L[L.length - 1]) L.push(x); else L[L.length - 1] = t; } return L; };
 function paint(img, line) {
-  const g = fx, [quote, from] = line.split(' | '), foot = from ? 62 : 0; g.clearRect(0, 0, CW, CH); g.fillStyle = '#fffaf3'; rr(g, 0, 0, CW, CH, 44); g.fill(); g.save(); rr(g, 36, 36, CW - 72, CW - 72, 26); g.clip(); g.drawImage(img, 36, 36, CW - 72, CW - 72); g.restore();
-  let s = 74, L; do { s -= 2; g.font = `400 ${s}px "Bagel Fat One", sans-serif`; L = wrap(g, quote, CW - 110); } while (s > 34 && (L.length * s * 1.12 > CH - CW - 50 - foot || L.some(l => g.measureText(l).width > CW - 110)));
+  const g = fx, [quote, from] = line.split(' | '), foot = from ? 62 : 0, z = Math.min((CW - 72) / img.width, (CW - 72) / img.height), pw = img.width * z, ph = img.height * z, low = 36 + ph; g.clearRect(0, 0, CW, CH); g.fillStyle = '#fffaf3'; rr(g, 0, 0, CW, CH, 44); g.fill(); g.save(); rr(g, (CW - pw) / 2, 36, pw, ph, 26); g.clip(); g.drawImage(img, (CW - pw) / 2, 36, pw, ph); g.restore();
+  let s = 88, L; do { s -= 2; g.font = `400 ${s}px "Bagel Fat One", sans-serif`; L = wrap(g, quote, CW - 110); } while (s > 34 && (L.length * s * 1.12 > CH - low - 86 - foot || L.some(l => g.measureText(l).width > CW - 110)));
   while (L.length > 1) { const t = L[L.length - 1], u = L[L.length - 2].split(' '), m = u[u.length - 1]; if (u.length > 2 && g.measureText(m + ' ' + t).width < g.measureText(u.slice(0, -1).join(' ')).width * .8) { L[L.length - 2] = u.slice(0, -1).join(' '); L[L.length - 1] = m + ' ' + t; } else break; } // no lonely last word
-  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; const mid = CW - 36 + (CH - CW + 36 - foot) / 2, lh = s * 1.12; L.forEach((l, i) => g.fillText(l, CW / 2, mid + (i - (L.length - 1) / 2) * lh)); if (from) { g.fillStyle = '#b3243f'; g.font = '400 32px "Bagel Fat One", sans-serif'; g.fillText(from, CW / 2, CH - 58); } faceT.needsUpdate = true;
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; const mid = low + (CH - low - foot) / 2, lh = s * 1.12; L.forEach((l, i) => g.fillText(l, CW / 2, mid + (i - (L.length - 1) / 2) * lh)); if (from) { g.fillStyle = '#b3243f'; g.font = '400 32px "Bagel Fat One", sans-serif'; g.fillText(from, CW / 2, CH - 58); } faceT.needsUpdate = true;
 }
 const faceT = new T.CanvasTexture(front); faceT.encoding = T.sRGBEncoding; faceT.anisotropy = ren.capabilities.getMaxAnisotropy();
 const backT = (() => { const s = canvas(430, 600), g = s.getContext('2d'); g.fillStyle = '#e23d5b'; rr(g, 0, 0, 430, 600, 22); g.fill(); g.save(); g.clip(); g.fillStyle = '#ef5a75'; for (let i = -600; i < 430; i += 72) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 34, 0); g.lineTo(i + 634, 600); g.lineTo(i + 600, 600); g.fill(); } g.restore(); g.fillStyle = '#ffd257'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU - Math.PI / 2, r = i % 2 ? 46 : 104; g.lineTo(215 + Math.cos(a) * r, 300 + Math.sin(a) * r); } g.fill(); const t = new T.CanvasTexture(s); t.encoding = T.sRGBEncoding; return t; })();
@@ -234,7 +234,7 @@ const setMute = m => { muted = m; store.set('isle-mute', m ? '1' : '0'); $('mute
 /* ---------- flow: hello, isle, drop, gift, open, result ---------- */
 let state = 'hello', busy = true, now = { quote: '', pic: 0 }; const imgs = {};
 const tip = s => { $('tip').textContent = s; }, go = t => { $('go').hidden = !t; $('go').textContent = t || ''; };
-const packs = {}, getPack = n => PACKS[n] ? Promise.resolve() : packs[n] || (packs[n] = new Promise((r, j) => { const s = document.createElement('script'); s.src = `pictures/photos-${n + 1}.js`; s.onload = r; s.onerror = () => { delete packs[n]; s.remove(); j(new Error('pack ' + n)); }; document.head.append(s); })); // pictures download in small packs, only when needed
+const packs = {}, getPack = n => PACKS[n] ? Promise.resolve() : packs[n] || (packs[n] = new Promise((r, j) => { const s = document.createElement('script'); s.src = `pictures/photos-${n + 1}.js?v=${PACK_V}`; s.onload = r; s.onerror = () => { delete packs[n]; s.remove(); j(new Error('pack ' + n)); }; document.head.append(s); })); // pictures download in small packs, only when needed
 const load = i => imgs[i] || (imgs[i] = getPack(Math.floor(i / PACK_SIZE)).then(() => new Promise((r, j) => { const m = new Image(); m.onload = () => r(m); m.onerror = j; m.src = PACKS[Math.floor(i / PACK_SIZE)][i % PACK_SIZE]; })).catch(e => { delete imgs[i]; throw e; }));
 async function begin() { if (state !== 'hello') return; state = 'start'; audioOn(); $('hello').classList.add('off'); $('mute').hidden = false; faceFront(); chime([392, 494, 587, 784]); await goView('isle', 2.4); document.querySelector('h1').classList.remove('off'); ready(); }
 function ready() { state = 'isle'; busy = false; tip('Open the presents under the tree. Then call the big guy.'); go('Call Santa'); }
@@ -265,8 +265,8 @@ async function shake() {
 async function open() {
   state = 'open'; go(); tip(''); paint(await load(now.pic), now.quote); fly = 0; card.visible = true; placeCard();
   chime([523, 659, 784, 1047, 1319], .12, .07); noise(.6, 400, 4000, .25); burst(V(gift.position.x, 1, gift.position.z), 90, 4.6);
-  tw(1.1, k => { lid.position.set(k * 1.5, .82 + Math.sin(k * 2.3) * 2.1, -k * 1.6); lid.rotation.set(-k * 5, 0, -k * 4); }, lin); tw(.5, k => { beam.material.opacity = k * .9; });
-  await tw(2.6, k => { fly = k; }, lin); tw(.5, k => { beam.material.opacity = .9 * (1 - k); }); tip(''); $('read').textContent = now.quote.replace(' | ', ', from '); $('more').classList.remove('on'); $('after').hidden = false; state = 'result'; busy = false; const r = now; wait(1).then(() => { if (now === r && state === 'result') { $('more').classList.add('on'); chime([784, 988], .06); } }); // time to read the quote first
+  tw(1.1, k => { lid.position.set(k * 1.5, .82 + Math.sin(k * 2.3) * 2.1, -k * 1.6); lid.rotation.set(-k * 5, 0, -k * 4); }, lin); tw(.5, k => { beam.material.opacity = k * .5; });
+  await tw(2.6, k => { fly = k; }, lin); tw(.5, k => { beam.material.opacity = .5 * (1 - k); }); tip(''); $('read').textContent = now.quote.replace(' | ', ', from '); $('more').classList.remove('on'); $('after').hidden = false; state = 'result'; busy = false; const r = now; wait(1).then(() => { if (now === r && state === 'result') { $('more').classList.add('on'); chime([784, 988], .06); } }); // time to read the quote first
 }
 async function more() { // the card leaves and the camera drops in
   if (state !== 'result' || busy) return; busy = true; state = 'more'; $('after').hidden = true; tip('Wait, there’s more…'); noise(.3, 1500, 500, .15); const y = card.position.clone(), upv = V(0, 1, 0).applyQuaternion(cam.quaternion);

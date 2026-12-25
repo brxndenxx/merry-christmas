@@ -195,14 +195,17 @@ addEventListener('keydown', e => { if (started && e.code === 'Space' && !documen
 
 /* ---------- install ---------- */
 let ask; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });
+const GUIDE = {
+  ios: '<ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button, the square with an arrow. It may be inside the <b>•••</b> menu.</li><li>Scroll down and choose <b>Add to Home Screen</b>, then tap <b>Add</b>.</li></ol>',
+  android: '<ol><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu at the top.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>'
+};
+function guide(k) {
+  document.querySelectorAll('#os button').forEach(b => b.setAttribute('aria-pressed', b.dataset.os === k)); $('inst').hidden = !ask || APP || k === 'ios';
+  $('how').innerHTML = (INAPP ? '<p><b>First, leave this app:</b> tap ••• or the share icon and choose <b>Open in browser</b>. Then:</p>' : '') + (ask && k === 'android' ? '<p>Press the button below and it goes on your home screen like any other app.</p>' : GUIDE[k]) + '<p><b>Then open it once with internet.</b> After that it needs no mobile data or Wi-Fi at all, so you can use it anywhere.</p>';
+}
+document.querySelectorAll('#os button').forEach(b => b.onclick = () => guide(b.dataset.os));
 function info() {
-  const again = '<p>Open it once while you still have internet. After that it works anywhere, even in flight mode.</p>';
-  $('inst').hidden = !ask || APP; $('how').innerHTML = APP ? '<p>It’s installed, and it works without internet too. Take it everywhere.</p>'
-    : INAPP ? '<p>Apps can’t be installed from inside this app. Tap <b>•••</b> or the share icon, choose <b>Open in browser</b>, then press Install there.</p>'
-    : ask ? '<p>It sits on your home screen like a normal app. It’s free, tiny, and works without internet.</p>'
-    : IOS ? '<p>On iPhone it takes three taps:</p><ol><li>Tap the <b>Share</b> button in Safari, the square with an arrow. It may be inside the <b>•••</b> menu.</li><li>Scroll down and choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>' + again
-    : ANDROID ? '<p>Put it on your home screen:</p><ol><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>' + again
-    : '<p>Open this page on your phone to put the camera on your home screen. On a computer, look for the install icon in the address bar of Chrome or Edge.</p>';
+  $('os').hidden = APP; if (APP) { $('inst').hidden = true; $('how').innerHTML = '<p>It’s installed, and it needs no mobile data or Wi-Fi. Take it everywhere.</p>'; } else guide(IOS ? 'ios' : 'android');
   $('info').showModal();
 }
 if (APP) $('app').hidden = true; else { $('more').querySelector('svg').innerHTML = '<path d="M12 3v11M7 10l5 5 5-5M4 17v3h16v-3"/>'; $('more').querySelector('span').textContent = 'Install'; }
@@ -215,5 +218,8 @@ $('open').onclick = begin; $('hero').innerHTML = drawCam(CAMS[1], 'hero');
 setCam(Math.min(CAMS.length - 1, Math.max(0, +store.get('ks-cam') || 0)), false); lock();
 tx('readonly', s => s.getAll()).then(a => { items = [...items, ...a.reverse()]; badge(); }).catch(() => {});
 if (document.fonts) ['46px VT323', '72px "Reenie Beanie"'].forEach(f => document.fonts.load(f));
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (APP && !store.get('ks-offline')) navigator.serviceWorker.ready.then(async () => { await sleep(1500); store.set('ks-offline', '1'); toast('Ready. It works without internet from now on.'); });
+}
 if (APP && store.get('ks-open')) begin();
