@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src blob: mediastream:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<!-- Privacy: the line above stops this page from sending anything anywhere. Photos and videos never leave the phone unless their owner shares them. -->
 <title>Keepsake, a camera for you</title>
 <meta name="description" content="A little old camera, as a gift. Take photos and videos that already look like memories.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -13,8 +15,12 @@
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Outfit:wght@500;600&family=Reenie+Beanie&family=VT323&display=swap">
 <style>
+@font-face{font-family:"Bagel Fat One";font-weight:400;font-display:swap;src:url(fonts/bagel-fat-one.woff2) format("woff2")}
+@font-face{font-family:"Outfit";font-weight:500;font-display:swap;src:url(fonts/outfit.woff2) format("woff2")}
+@font-face{font-family:"Outfit";font-weight:600;font-display:swap;src:url(fonts/outfit.woff2) format("woff2")}
+@font-face{font-family:"Reenie Beanie";font-weight:400;font-display:swap;src:url(fonts/reenie-beanie.woff2) format("woff2")}
+@font-face{font-family:"VT323";font-weight:400;font-display:swap;src:url(fonts/vt323.woff2) format("woff2")}
 :root{color-scheme:dark;--night:#1d1b4b;--berry:#d02f4e;--snow:#fff8f0;--gold:#ffd257;--body:#e3a92b;--on:#1d1b4b;--fat:"Bagel Fat One",system-ui,sans-serif;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -90,7 +96,7 @@ ol{padding-left:22px;margin:0 0 16px}li{margin:6px 0}
     <button class="tool" id="fl" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z"/></svg>Flash</button>
     <button class="tool" id="ti" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>Timer</span></button>
     <button class="tool" id="da" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v5M16 2v5"/></svg>Date</button>
-    <button class="tool" id="more"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M2 9h20M12 9C8 9 6 3 9 3s3 6 3 6 0-6 3-6 1 6-3 6"/></svg>Gift</button>
+    <button class="tool" id="more"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M2 9h20M12 9C8 9 6 3 9 3s3 6 3 6 0-6 3-6 1 6-3 6"/></svg><span>Gift</span></button>
   </div>
   <div id="finder">
     <canvas id="out" width="720" height="960" aria-label="Viewfinder"></canvas>
@@ -113,14 +119,14 @@ ol{padding-left:22px;margin:0 0 16px}li{margin:6px 0}
     <p>This camera is old on purpose. It has grain, light leaks and slightly wrong colours, because that is how remembering looks.</p>
     <p>So take it to the people you love, and press the button more often than you think you should. One day these will be the good old days, and you will have kept them.</p>
   </div>
-  <button id="open">Open my camera</button>
-  <p style="font-size:15px;margin:14px 0 0">Your photos and videos stay on your phone. Nothing is uploaded.</p>
+  <div class="acts"><button id="open">Open my camera</button><button class="alt" id="app">Install as an app</button></div>
+  <p style="font-size:15px;margin:14px 0 0">Private by design: your photos and videos stay on your phone. They are never uploaded, and nobody else can see them, not even me.</p>
 </div></section>
 
 <dialog id="roll"><div class="head"><h2>Your film roll</h2><button class="alt" data-x>Close</button></div><p id="rolltip"></p><div id="grid"></div></dialog>
 <dialog id="view"><div id="media"></div><p id="vtip" style="text-align:center"></p><div class="acts"><button id="save">Save to phone</button><button class="alt" id="share">Share</button><button class="alt" id="del">Delete</button><button class="alt" data-x>Close</button></div></dialog>
 <dialog id="info"><div class="head"><h2>Keep the camera</h2><button class="alt" data-x>Close</button></div><div id="how"></div><div class="acts"><button id="inst" hidden>Install the camera</button><button class="alt" id="pick">Use a photo I already have</button><button class="alt" id="again">Read the letter again</button></div></dialog>
 <input type="file" id="file" accept="image/*" class="sr" tabindex="-1" aria-hidden="true">
-<script src="camera.js"></script>
+<script src="camera.js?v=12252113"></script>
 </body>
 </html>

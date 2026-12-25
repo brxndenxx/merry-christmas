@@ -196,10 +196,17 @@ addEventListener('keydown', e => { if (started && e.code === 'Space' && !documen
 /* ---------- install ---------- */
 let ask; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });
 function info() {
-  $('inst').hidden = !ask || APP; $('how').innerHTML = APP ? '<p>It’s installed, and it works without internet too. Take it everywhere.</p>' : ask ? '<p>Install it and the camera sits on your home screen like a normal app. It’s free, tiny, and works without internet.</p>' : IOS ? '<p>Put the camera on your home screen so you can use it any time, even without internet:</p><ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button.</li><li>Choose <b>Add to Home Screen</b>.</li></ol>' : ANDROID ? '<p>Put the camera on your home screen so you can use it any time, even without internet:</p><ol><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>' : '<p>Open this page on your phone to put the camera on your home screen. It also works here with a webcam.</p>';
+  const again = '<p>Open it once while you still have internet. After that it works anywhere, even in flight mode.</p>';
+  $('inst').hidden = !ask || APP; $('how').innerHTML = APP ? '<p>It’s installed, and it works without internet too. Take it everywhere.</p>'
+    : INAPP ? '<p>Apps can’t be installed from inside this app. Tap <b>•••</b> or the share icon, choose <b>Open in browser</b>, then press Install there.</p>'
+    : ask ? '<p>It sits on your home screen like a normal app. It’s free, tiny, and works without internet.</p>'
+    : IOS ? '<p>On iPhone it takes three taps:</p><ol><li>Tap the <b>Share</b> button in Safari, the square with an arrow. It may be inside the <b>•••</b> menu.</li><li>Scroll down and choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>' + again
+    : ANDROID ? '<p>Put it on your home screen:</p><ol><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>' + again
+    : '<p>Open this page on your phone to put the camera on your home screen. On a computer, look for the install icon in the address bar of Chrome or Edge.</p>';
   $('info').showModal();
 }
-$('more').onclick = info; $('inst').onclick = async () => { const a = ask; ask = null; a.prompt(); await a.userChoice; $('info').close(); };
+if (APP) $('app').hidden = true; else { $('more').querySelector('svg').innerHTML = '<path d="M12 3v11M7 10l5 5 5-5M4 17v3h16v-3"/>'; $('more').querySelector('span').textContent = 'Install'; }
+$('app').onclick = $('more').onclick = info; $('inst').onclick = async () => { const a = ask; ask = null; a.prompt(); await a.userChoice; $('info').close(); };
 $('again').onclick = () => { $('info').close(); $('gift').hidden = false; requestAnimationFrame(() => $('gift').classList.remove('off')); $('gift').inert = false; $('cam').inert = true; $('open').textContent = 'Back to my camera'; };
 if (INAPP) { $('inapp').hidden = false; if (ANDROID) { $('chrome').hidden = false; $('chrome').href = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`; } }
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(location.href); $('copy').textContent = 'Copied. Paste it in your browser'; } catch (e) { $('copy').textContent = location.href; } };

@@ -266,7 +266,7 @@ async function open() {
   state = 'open'; go(); tip(''); paint(await load(now.pic), now.quote); fly = 0; card.visible = true; placeCard();
   chime([523, 659, 784, 1047, 1319], .12, .07); noise(.6, 400, 4000, .25); burst(V(gift.position.x, 1, gift.position.z), 90, 4.6);
   tw(1.1, k => { lid.position.set(k * 1.5, .82 + Math.sin(k * 2.3) * 2.1, -k * 1.6); lid.rotation.set(-k * 5, 0, -k * 4); }, lin); tw(.5, k => { beam.material.opacity = k * .9; });
-  await tw(2.6, k => { fly = k; }, lin); tw(.5, k => { beam.material.opacity = .9 * (1 - k); }); tip(''); $('read').textContent = now.quote.replace(' | ', ', from '); $('more').classList.remove('on'); $('after').hidden = false; state = 'result'; busy = false; const r = now; wait(2.4).then(() => { if (now === r && state === 'result') { $('more').classList.add('on'); chime([784, 988], .06); } }); // time to read the quote first
+  await tw(2.6, k => { fly = k; }, lin); tw(.5, k => { beam.material.opacity = .9 * (1 - k); }); tip(''); $('read').textContent = now.quote.replace(' | ', ', from '); $('more').classList.remove('on'); $('after').hidden = false; state = 'result'; busy = false; const r = now; wait(1).then(() => { if (now === r && state === 'result') { $('more').classList.add('on'); chime([784, 988], .06); } }); // time to read the quote first
 }
 async function more() { // the card leaves and the camera drops in
   if (state !== 'result' || busy) return; busy = true; state = 'more'; $('after').hidden = true; tip('Wait, there’s more…'); noise(.3, 1500, 500, .15); const y = card.position.clone(), upv = V(0, 1, 0).applyQuaternion(cam.quaternion);
