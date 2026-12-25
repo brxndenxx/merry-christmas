@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Santa has something for you</title>
+<meta name="description" content="Call Santa, catch your present, and see which quote and picture you get.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Outfit:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--night:#1d1b4b;--berry:#d02f4e;--snow:#fff8f0;--fat:"Bagel Fat One",system-ui,sans-serif;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--snow);font:500 17px/1.45 Outfit,"Segoe UI",sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}
+button,.btn{font:400 21px/1 var(--fat);color:#fff;background:var(--berry);border:0;border-radius:999px;padding:15px 26px;min-height:52px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:transform .15s,background .15s}
+button:hover,.btn:hover{background:#b8213f}button:active{transform:scale(.96)}
+button:disabled{opacity:.6;cursor:progress}
+:focus-visible{outline:3px solid #fff;outline-offset:4px}
+dialog :focus-visible{outline-color:var(--night)}
+.alt{background:var(--snow);color:var(--night)}.alt:hover{background:#ffe3d1}
+#mute{position:fixed;top:calc(14px + var(--st));right:14px;z-index:3;font-size:16px;min-height:44px;padding:10px 16px}
+h1{position:fixed;left:16px;right:16px;top:calc(68px + var(--st));margin:0;text-align:center;font:400 clamp(44px,9.5vmin,84px)/.95 var(--fat);pointer-events:none;text-shadow:0 4px 24px rgba(29,27,75,.55);transition:opacity .5s,transform .5s}
+h1.off{opacity:0;transform:translateY(-24px)}
+#foot{position:fixed;left:16px;right:16px;bottom:calc(22px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:none;z-index:2}
+#foot button{pointer-events:auto}
+#tip{margin:0;text-align:center;font-weight:600;max-width:36ch;text-wrap:balance;text-shadow:0 1px 10px var(--night),0 0 3px var(--night)}
+#after{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;animation:in .5s both}
+#hello{position:fixed;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:24px;background:rgba(29,27,75,.8);transition:opacity .8s;overflow:auto}
+#hello.off{opacity:0;pointer-events:none}
+#hello div{max-width:560px}
+#hello p{font:400 clamp(30px,7.4vw,46px)/1.12 var(--fat);margin:0 0 .7em;text-wrap:balance;animation:in .9s both}
+#hello p+p{font:500 19px/1.5 Outfit,sans-serif;max-width:34ch;margin:0 auto 1.6em;animation-delay:.8s}
+#hello button{animation:in .8s 1.5s both}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+dialog{border:0;border-radius:24px;padding:20px;background:var(--snow);color:var(--night);max-width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);text-align:center}
+dialog .alt{background:#e4dcf2}dialog .alt:hover{background:#d5caea}
+dialog::backdrop{background:rgba(20,18,55,.85)}
+dialog img{display:block;margin:0 auto 12px;height:min(58dvh,560px);max-width:100%;object-fit:contain;border-radius:14px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+dialog p{margin:0 0 14px}dialog div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media(max-width:480px){#after{gap:10px}#after button{font-size:17px;padding:14px 16px}}
+@media(max-height:560px){h1{top:12px;font-size:38px}#foot{bottom:10px;gap:8px}}
+@media(prefers-reduced-motion:reduce){#hello p,#hello button,#after{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="A floating snowy island with a Christmas tree, a cabin, a snowman and a wandering penguin"></canvas>
+<h1 class="off">Merry Christmas</h1>
+<button class="alt" id="mute" hidden>Music on</button>
+<p class="sr" id="read" aria-live="polite"></p>
+<div id="foot">
+  <p id="tip" aria-live="polite"></p>
+  <button id="go" hidden></button>
+  <div id="after" hidden><button id="again">Another present</button><button class="alt" id="save">Save to story</button></div>
+</div>
+<div id="hello"><div>
+  <p>You made it through this whole year.</p>
+  <p>That deserves a present. Santa is nearby, and he takes requests from tired people first.</p>
+  <button id="start" disabled>Waking Santa up…</button>
+</div></div>
+<dialog id="story"><img id="shot" alt="Your picture and quote, sized for an Instagram story"><p id="how">Press and hold the picture to save it, or use the button.</p><div><a class="btn" id="dl" download="my-christmas-present.jpg">Save picture</a><button class="alt" id="close">Close</button></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="photos.js"></script>
+<script src="quotes.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
