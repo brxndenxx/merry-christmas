@@ -68,6 +68,40 @@ put(tree, cyl(.24, .3, .7, 8), WOOD, 0, .35, 0);
 const star = put(tree, new T.OctahedronGeometry(.3), lit('#ffd257', 1), 0, 4.05, 0); star.scale.set(1, 1.35, .6); const starH = halo(tree, '#ffc04d', 0, 4.05, 0, 2.2);
 poke(tree, () => { cheer = 1; chime([523, 659, 784, 1047]); tip('Pretty lights activated.'); });
 
+// presents under the tree: tap one and something pops out, tap again to close it. One of them is the camera.
+const minis = []; let foundCam = store.get('isle-cam') === '1';
+{
+  const eyes = (g, y, z, w = .05) => { for (const k of [-1, 1]) put(g, ball(.022), COAL, k * w, y, z); }, PINK = M('#ff9fb6'), TEDDY = M('#c98a5a'), YEL = M('#ffd257');
+  const THINGS = {
+    camera: g => { put(g, cube(.46, .3, .16), RED, 0, .17, 0); put(g, cube(.47, .09, .17), WHITE, 0, .17, 0); put(g, cyl(.11, .11, .1, 14), COAL, 0, .17, .11, Math.PI / 2); put(g, cyl(.07, .07, .11, 14), M('#5a62b8', { shininess: 80 }), 0, .17, .115, Math.PI / 2); put(g, cube(.1, .06, .08), GOLD, -.14, .34, 0); put(g, cube(.09, .05, .02), lit('#ffffff', .8), .15, .28, .085); },
+    bear: g => { put(g, ball(.17, 2), TEDDY, 0, .15, 0); put(g, ball(.14, 2), TEDDY, 0, .39, 0); for (const k of [-1, 1]) { put(g, ball(.055, 1), TEDDY, k * .1, .5, 0); put(g, ball(.06, 1), TEDDY, k * .17, .2, .06); } put(g, ball(.06, 1), WHITE, 0, .36, .11); put(g, ball(.02), COAL, 0, .38, .17); eyes(g, .43, .12); },
+    cocoa: g => { put(g, cyl(.15, .13, .26, 12), M('#3a9ad9'), 0, .14, 0); put(g, new T.TorusGeometry(.08, .025, 6, 10), M('#3a9ad9'), .17, .14, 0); put(g, cyl(.13, .13, .02, 12), M('#6b3f2e'), 0, .27, 0); put(g, cube(.08, .07, .08), WHITE, -.03, .3, .03, 0, .4); put(g, cube(.07, .06, .07), PINK, .05, .3, -.03, 0, .9); },
+    socks: g => { for (const k of [-1, 1]) { const s = G(g, k * .11, 0, 0, -.5 + k * .1); put(s, cube(.12, .3, .12), RED, 0, .23, 0); put(s, cube(.14, .07, .14), WHITE, 0, .4, 0); put(s, cube(.12, .11, .24), RED, 0, .07, .07); put(s, cube(.125, .115, .07), WHITE, 0, .07, .17); } },
+    duck: g => { put(g, ball(.17, 2), YEL, 0, .14, 0).scale.set(.9, .8, 1.15); put(g, ball(.115, 2), YEL, 0, .33, .09); put(g, cube(.09, .035, .1), ORANGE, 0, .31, .21); eyes(g, .37, .185); for (const k of [-1, 1]) put(g, ball(.08, 1), YEL, k * .14, .16, -.03).scale.set(.5, .7, 1.2); },
+    globe: g => { put(g, cyl(.15, .18, .1, 12), WOOD, 0, .05, 0); put(g, cyl(.13, .13, .03, 12), SNOW, 0, .11, 0); put(g, new T.ConeGeometry(.08, .2, 7), M('#339485'), 0, .22, 0); put(g, ball(.02), lit('#ffd257'), 0, .33, 0); const b = put(g, ball(.18, 3), M('#cfeaff', { transparent: true, opacity: .3, shininess: 120, flatShading: false }), 0, .25, 0); b.castShadow = false; },
+    star: g => { const s = put(g, new T.OctahedronGeometry(.19), lit('#ffd257', 1), 0, .26, 0); s.scale.set(1, 1.3, .6); halo(g, '#ffc04d', 0, .26, 0, 1.1, .7); },
+    chick: g => { put(g, ball(.16, 2), M('#8d93a8'), 0, .16, 0).scale.set(1, 1.1, .9); put(g, ball(.12, 2), WHITE, 0, .15, .06); put(g, ball(.12, 2), COAL, 0, .38, 0); for (const k of [-1, 1]) put(g, ball(.045), WHITE, k * .055, .4, .085); eyes(g, .4, .125, .055); put(g, new T.ConeGeometry(.03, .08, 6), ORANGE, 0, .36, .14, Math.PI / 2); }
+  };
+  const SAY = { camera: 'A camera! This one is really yours. Open it and use it.', bear: 'A bear. He already loves you.', cocoa: 'Hot cocoa. Careful, it’s from the North Pole.', socks: 'Socks. Congratulations, you’re an adult now.', duck: 'A duck. No further explanation was given.', globe: 'A tiny winter. Please don’t shake it, people live there.', star: 'A spare star, for the days yours feels dim.', chick: 'Tiny noot.' };
+  const SING = { bear: () => chime([330, 392, 494]), cocoa: () => chime([440, 554, 659]), socks: () => chime([392, 370, 349, 330], .1, .16), duck: () => { for (const w of [0, .17]) tone(520, .13, .16, w, 'sawtooth'); }, globe: () => chime([1319, 1568, 1976, 2637], .05), star: () => chime([784, 988, 1175, 1568], .08), chick: () => { noot(0, .14); noot(.2, .24); }, camera: () => { noise(.05, 2600, 1400, .5); chime([523, 659, 784, 1047, 1319], .1); } };
+  [['camera', -.2, 1.28, .56, .44, .1, '#e23d5b', '#ffd257'], ['bear', -1.02, .98, .5, .56, .35, '#3a9ad9', '#fff8f0'], ['duck', .56, 1.22, .46, .36, -.25, '#ffb23d', '#e23d5b'], ['socks', 1.22, .72, .52, .46, -.5, '#5b4fc4', '#ff9fb6'], ['cocoa', 1.62, -.2, .46, .5, -1.2, '#fff1e0', '#e23d5b'], ['star', -1.5, -1.75, .48, .42, 2.4, '#ff8fab', '#fff8f0'], ['chick', -.35, -2.5, .56, .48, 3.1, '#2fa39a', '#ffd257'], ['globe', .95, -2.15, .5, .42, 2.6, '#c22b48', '#fff8f0']].forEach(([kind, x, z, w, h, ry, a, b], i) => {
+    const g = G(isle, x, 0, z, ry), pa = M(a), ri = M(b), lid = G(g, 0, h, -w / 2), item = G(g);
+    put(g, cube(w, h, w), pa, 0, h / 2, 0); put(g, cube(w * .86, .02, w * .86), COAL, 0, h, 0); put(g, cube(w * .2, h, w + .02), ri, 0, h / 2, 0); put(g, cube(w + .02, h, w * .2), ri, 0, h / 2, 0);
+    put(lid, cube(w + .07, .1, w + .07), pa, 0, .05, w / 2); put(lid, cube(w * .2, .11, w + .09), ri, 0, .05, w / 2); put(lid, cube(w + .09, .11, w * .2), ri, 0, .05, w / 2); for (const k of [-1, 1]) put(lid, new T.TorusGeometry(.08, .028, 5, 9), ri, k * .085, .17, w / 2, 0, .4 * k, k * .5);
+    THINGS[kind](item); item.visible = false; const hit = put(g, ball(.45), SNOW, 0, h * .6, 0); hit.visible = false; // bigger invisible target for thumbs
+    const m = { g, lid, item, h, ry, kind, on: 0, k: 0, v: 0, hop: 0, wig: 0 }; minis.push(m);
+    poke(g, () => { m.on = 1 - m.on; m.hop = 1; if (!m.on) { tone(140, .12, .25, 0, 'square'); return; } const p = g.getWorldPosition(V(0, 0, 0)); p.y += h; burst(p, 18, 2.4); SING[kind](); tip(SAY[kind]); if (kind === 'camera') { foundCam = true; store.set('isle-cam', '1'); if (state === 'isle') $('camlink').hidden = false; } });
+  });
+}
+function moveMinis(dt, t) {
+  const idle = minis[Math.floor(t / 1.6) % minis.length], u = t / 1.6 % 1;
+  for (const m of minis) {
+    m.v += ((m.on - m.k) * 130 - m.v * 13) * dt; m.k += m.v * dt; m.hop = Math.max(0, m.hop - dt * 2.4); const k = Math.max(0, m.k), w = m === idle && !m.on && u < .4 ? Math.sin(u / .4 * Math.PI * 6) * .07 * live : 0;
+    m.g.position.y = Math.sin(m.hop * Math.PI) * .16; m.g.rotation.z = w + Math.sin(m.hop * 14) * .08 * m.hop; m.lid.rotation.x = -k * 1.9; m.item.visible = k > .03;
+    if (m.item.visible) { m.item.scale.setScalar(Math.max(.01, k * 1.45)); m.item.position.y = m.h * .5 + k * (m.h * .5 + .1) + Math.sin(t * 2.2 + m.ry) * .03 * live; m.item.rotation.y = yaw - m.ry + Math.sin(t * 1.4 + m.ry) * .35; }
+  }
+}
+
 // cabin with chimney smoke
 const cabin = G(isle, -2.45, 0, -.35, .55), puffs = []; let knock = 0;
 put(cabin, cube(1.9, 1.15, 1.5), M('#b5654a'), 0, .57, 0); for (let i = 0; i < 4; i++) put(cabin, cube(1.96, .05, 1.56), WOOD, 0, .16 + i * .27, 0);
@@ -90,9 +124,10 @@ poke(man, () => { hop = 1; chime([392, 523, 659], .09, .07); tip(['He loves it w
 
 // a penguin who has somewhere to be
 const pen = G(isle); let sulk = 0, pa = 2.1;
-put(pen, ball(.27, 2), COAL, 0, .32, 0).scale.set(.95, 1.25, .9); put(pen, ball(.22, 2), WHITE, 0, .3, .09).scale.set(.9, 1.2, .85); put(pen, ball(.19, 2), COAL, 0, .72, 0); put(pen, new T.ConeGeometry(.05, .16, 5), ORANGE, 0, .7, .23, Math.PI / 2);
+put(pen, ball(.27, 2), COAL, 0, .32, 0).scale.set(.95, 1.25, .9); put(pen, ball(.22, 2), WHITE, 0, .3, .09).scale.set(.9, 1.2, .85); put(pen, ball(.19, 2), COAL, 0, .72, 0); const beak = put(pen, cyl(.025, .055, .16, 8), ORANGE, 0, .7, .23, Math.PI / 2); let honk = 9;
 for (const k of [-1, 1]) { put(pen, ball(.05), WHITE, k * .08, .76, .15); put(pen, ball(.026), COAL, k * .08, .76, .195); put(pen, cube(.05, .34, .15), COAL, k * .27, .36, 0, 0, 0, k * .3); put(pen, cube(.13, .05, .2), ORANGE, k * .1, .03, .06); }
-poke(pen, () => { sulk = 2.6; tone(300, .3, .12, 0, 'sawtooth'); tone(220, .45, .12, .2, 'sawtooth'); tip('He looked back once. He has places to be.'); });
+put(pen, ball(.62), SNOW, 0, .5, 0).visible = false; // bigger invisible target, easier to tap on a phone
+poke(pen, () => { if (honk < .8) return; sulk = 2.2; honk = 0; noot(0, .2); noot(.3, .42); tip('Noot noot!'); });
 
 // frozen pond, lamps, candy canes
 put(isle, cyl(1, 1, .05, 14), M('#a9dcf5', { shininess: 90 }), 2.3, .02, -2.4).scale.z = .75;
@@ -129,14 +164,14 @@ const beam = halo(gift, '#ffd98a', 0, 1, 0, 4, 0); gift.visible = false;
 gift.traverse(o => { if (o.isMesh) { o.userData.f = () => doAct(); act3.push(o); } });
 
 /* ---------- the card: picture on top, quote underneath ---------- */
-const CW = 860, CH = 1200, front = canvas(CW, CH), fx = front.getContext('2d'), INK = '#1d1b4b';
+const CW = 860, CH = 1300, front = canvas(CW, CH), fx = front.getContext('2d'), INK = '#1d1b4b';
 const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
 const wrap = (g, s, w) => { const L = ['']; for (const x of s.split(' ')) { const t = L[L.length - 1] ? L[L.length - 1] + ' ' + x : x; if (g.measureText(t).width > w && L[L.length - 1]) L.push(x); else L[L.length - 1] = t; } return L; };
-function paint(img, quote) {
-  const g = fx; g.clearRect(0, 0, CW, CH); g.fillStyle = '#fffaf3'; rr(g, 0, 0, CW, CH, 44); g.fill(); g.save(); rr(g, 36, 36, CW - 72, CW - 72, 26); g.clip(); g.drawImage(img, 36, 36, CW - 72, CW - 72); g.restore();
-  let s = 74, L; do { s -= 2; g.font = `400 ${s}px "Bagel Fat One", sans-serif`; L = wrap(g, quote, CW - 110); } while (s > 34 && (L.length * s * 1.12 > CH - CW - 50 || L.some(l => g.measureText(l).width > CW - 110)));
+function paint(img, line) {
+  const g = fx, [quote, from] = line.split(' | '), foot = from ? 62 : 0; g.clearRect(0, 0, CW, CH); g.fillStyle = '#fffaf3'; rr(g, 0, 0, CW, CH, 44); g.fill(); g.save(); rr(g, 36, 36, CW - 72, CW - 72, 26); g.clip(); g.drawImage(img, 36, 36, CW - 72, CW - 72); g.restore();
+  let s = 74, L; do { s -= 2; g.font = `400 ${s}px "Bagel Fat One", sans-serif`; L = wrap(g, quote, CW - 110); } while (s > 34 && (L.length * s * 1.12 > CH - CW - 50 - foot || L.some(l => g.measureText(l).width > CW - 110)));
   while (L.length > 1) { const t = L[L.length - 1], u = L[L.length - 2].split(' '), m = u[u.length - 1]; if (u.length > 2 && g.measureText(m + ' ' + t).width < g.measureText(u.slice(0, -1).join(' ')).width * .8) { L[L.length - 2] = u.slice(0, -1).join(' '); L[L.length - 1] = m + ' ' + t; } else break; } // no lonely last word
-  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; const mid = CW - 36 + (CH - CW + 36) / 2, lh = s * 1.12; L.forEach((l, i) => g.fillText(l, CW / 2, mid + (i - (L.length - 1) / 2) * lh)); faceT.needsUpdate = true;
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle'; const mid = CW - 36 + (CH - CW + 36 - foot) / 2, lh = s * 1.12; L.forEach((l, i) => g.fillText(l, CW / 2, mid + (i - (L.length - 1) / 2) * lh)); if (from) { g.fillStyle = '#b3243f'; g.font = '400 32px "Bagel Fat One", sans-serif'; g.fillText(from, CW / 2, CH - 58); } faceT.needsUpdate = true;
 }
 const faceT = new T.CanvasTexture(front); faceT.encoding = T.sRGBEncoding; faceT.anisotropy = ren.capabilities.getMaxAnisotropy();
 const backT = (() => { const s = canvas(430, 600), g = s.getContext('2d'); g.fillStyle = '#e23d5b'; rr(g, 0, 0, 430, 600, 22); g.fill(); g.save(); g.clip(); g.fillStyle = '#ef5a75'; for (let i = -600; i < 430; i += 72) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 34, 0); g.lineTo(i + 634, 600); g.lineTo(i + 600, 600); g.fill(); } g.restore(); g.fillStyle = '#ffd257'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU - Math.PI / 2, r = i % 2 ? 46 : 104; g.lineTo(215 + Math.cos(a) * r, 300 + Math.sin(a) * r); } g.fill(); const t = new T.CanvasTexture(s); t.encoding = T.sRGBEncoding; return t; })();
@@ -164,6 +199,14 @@ let ac, master, music, muted = store.get('isle-mute') === '1', mi = 0, nextAt = 
 function audioOn() { if (ac) { ac.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { ac = new A(); master = ac.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ac.destination); music = ac.createGain(); music.gain.value = .5; music.connect(master); nextAt = ac.currentTime + .3; setInterval(play, 200); } catch (e) { ac = null; } }
 function tone(f, d = .3, v = .1, w = 0, type = 'triangle', dest) { if (!ac) return; const t = ac.currentTime + w, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(dest || master); o.start(t); o.stop(t + d + .05); }
 function noise(d, f0, f1, v = .2) { if (!ac) return; const b = ac.createBuffer(1, ac.sampleRate * d, ac.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; s.buffer = b; fl.type = 'bandpass'; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(fl); fl.connect(g); g.connect(master); s.start(); }
+function noot(w, d) { // one honk: a buzzy horn pushed through an "oo" shaped mouth
+  if (!ac) return; const t = ac.currentTime + w + .02, g = ac.createGain(), low = ac.createBiquadFilter(); low.type = 'lowpass'; low.frequency.setValueAtTime(500, t); low.frequency.linearRampToValueAtTime(2300, t + .05); low.frequency.setValueAtTime(2300, t + d - .06); low.frequency.linearRampToValueAtTime(700, t + d);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .025); g.gain.setValueAtTime(.5, t + d - .05); g.gain.linearRampToValueAtTime(0, t + d);
+  for (const [f, q, v] of [[480, 3, 1], [960, 5, .7], [2100, 6, .22]]) { const b = ac.createBiquadFilter(), k = ac.createGain(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; k.gain.value = v; low.connect(b); b.connect(k); k.connect(g); }
+  for (const [type, m, v] of [['sawtooth', 1, .5], ['sawtooth', 1.013, .35], ['triangle', .5, .3]]) { const o = ac.createOscillator(), k = ac.createGain(); o.type = type; o.frequency.setValueAtTime(390 * m, t); o.frequency.exponentialRampToValueAtTime(485 * m, t + .06); o.frequency.setValueAtTime(485 * m, t + d * .6); o.frequency.exponentialRampToValueAtTime(425 * m, t + d); k.gain.value = v; const wob = ac.createOscillator(), wk = ac.createGain(); wob.frequency.value = 27; wk.gain.value = 11 * m; wob.connect(wk); wk.connect(o.frequency); wob.start(t); wob.stop(t + d + .02); o.connect(k); k.connect(low); o.start(t); o.stop(t + d + .02); }
+  const nb = ac.createBuffer(1, Math.ceil(ac.sampleRate * d), ac.sampleRate), na = nb.getChannelData(0), ns = ac.createBufferSource(), nk = ac.createGain(); for (let i = 0; i < na.length; i++) na[i] = Math.random() * 2 - 1; ns.buffer = nb; nk.gain.value = .22; ns.connect(nk); nk.connect(low); ns.start(t); // breath
+  g.connect(master);
+}
 const NOTE = { d: 293.7, e: 329.6, f: 370, g: 392, a: 440, b: 493.9, C: 523.3, D: 587.3 };
 const SONG = 'd1 g1 g.5 a.5 g.5 f.5 e1 e1 e1 a1 a.5 b.5 a.5 g.5 f1 d1 d1 b1 b.5 C.5 b.5 a.5 g1 e1 d.5 d.5 e1 a1 f1 g2 d1 g1 g1 g1 f2 f1 g1 f1 e1 d2 a1 b1 a1 g1 D1 d1 d.5 d.5 e1 a1 f1 g2 -3'.split(' ').map(s => [NOTE[s[0]], +s.slice(1)]);
 function play() { if (!ac || ac.state !== 'running') return; if (nextAt < ac.currentTime) nextAt = ac.currentTime + .05; while (nextAt < ac.currentTime + .5) { const [f, b] = SONG[mi++ % SONG.length], w = nextAt - ac.currentTime; if (f) { tone(f * 2, 1.3, .055, w, 'sine', music); tone(f * 6, .3, .01, w, 'sine', music); if (b >= 1) tone(f / 2, 1, .03, w, 'triangle', music); } nextAt += b * .38; } }
@@ -172,12 +215,18 @@ const setMute = m => { muted = m; store.set('isle-mute', m ? '1' : '0'); $('mute
 
 /* ---------- flow: hello, isle, drop, gift, open, result ---------- */
 let state = 'hello', busy = true, now = { quote: '', pic: 0 }; const imgs = {};
-const tip = s => { $('tip').textContent = s; }, go = t => { $('go').hidden = !t; $('go').textContent = t || ''; };
-const load = i => imgs[i] || (imgs[i] = new Promise((r, j) => { const m = new Image(); m.onload = () => r(m); m.onerror = j; m.src = PHOTOS[i]; }));
+const tip = s => { $('tip').textContent = s; }, go = t => { $('go').hidden = !t; $('go').textContent = t || ''; $('camlink').hidden = !(foundCam && t === 'Call Santa'); };
+const packs = {}, getPack = n => PACKS[n] ? Promise.resolve() : packs[n] || (packs[n] = new Promise((r, j) => { const s = document.createElement('script'); s.src = `pictures/photos-${n + 1}.js`; s.onload = r; s.onerror = () => { delete packs[n]; s.remove(); j(new Error('pack ' + n)); }; document.head.append(s); })); // pictures download in small packs, only when needed
+const load = i => imgs[i] || (imgs[i] = getPack(Math.floor(i / PACK_SIZE)).then(() => new Promise((r, j) => { const m = new Image(); m.onload = () => r(m); m.onerror = j; m.src = PACKS[Math.floor(i / PACK_SIZE)][i % PACK_SIZE]; })).catch(e => { delete imgs[i]; throw e; }));
 async function begin() { if (state !== 'hello') return; state = 'start'; audioOn(); $('hello').classList.add('off'); $('mute').hidden = false; faceFront(); chime([392, 494, 587, 784]); await goView('isle', 2.4); document.querySelector('h1').classList.remove('off'); ready(); }
-function ready() { state = 'isle'; busy = false; tip('Spin the island. Poke things. Then call the big guy.'); go('Call Santa'); }
+function ready() { state = 'isle'; busy = false; tip('Open the presents under the tree. Then call the big guy.'); go('Call Santa'); }
+const FUNNY = [...Array(PHOTO_COUNT).keys()].filter(i => !Object.values(SHOWS).some(l => l.includes(i)));
+function pick() { // a drama quote gets a scene from its own show, everything else gets a funny picture. Add #drama to the link to preview only dramas
+  const only = location.hash === '#drama', Q = only ? QUOTES.filter(q => SHOWS[q.split(' | ')[1]]) : QUOTES, quote = Q[draw((only ? 'isle-dramas-' : 'isle-quotes-') + Q.length, Q.length)], s = quote.split(' | ')[1], list = SHOWS[s] || FUNNY;
+  return { quote, pic: list[draw('isle-pics-' + (SHOWS[s] ? s : 'funny') + '-' + list.length, list.length)] };
+}
 async function callSanta() {
-  busy = true; state = 'drop'; go(); tip('Ho ho ho! Incoming.'); document.querySelector('h1').classList.add('off'); faceFront(); now = { pic: draw('isle-pics', PHOTOS.length), quote: QUOTES[draw('isle-quotes', QUOTES.length)] }; const img = load(now.pic);
+  busy = true; state = 'drop'; go(); tip('Ho ho ho! Incoming.'); document.querySelector('h1').classList.add('off'); faceFront(); now = pick(); const img = load(now.pic).then(() => 1, () => load(now.pic).then(() => 1, () => 0)); // one retry
   const [a, b] = LOOKS[Math.floor(Math.random() * LOOKS.length)]; paper.color.copy(C(a)); ribbon.color.copy(C(b)); bells(16); goView('sky', 1.3); lid.position.set(0, .82, 0); lid.rotation.set(0, 0, 0); lid.visible = true; box.scale.set(1, 1, 1); chute.visible = true; chute.scale.setScalar(.01); taps = 0; gift.rotation.set(0, 0, 0); santa.visible = true;
   let gone = false; const X = Math.max(11, 9 * cam.aspect + 5), pass = tw(4.2, k => { const x = lerp(-X, X, k); santa.position.set(x, 4.9 + Math.sin(k * Math.PI) * .5, 1.6 + Math.sin(k * Math.PI) * 1.1); santa.rotation.z = Math.cos(k * Math.PI) * .12; santa.userData.arm.rotation.x = Math.sin(k * 40) * .5; if (!gone && x >= .2) { gone = true; drop(); } }, lin);
   let landed; const down = new Promise(r => { landed = r; });
@@ -186,7 +235,7 @@ async function callSanta() {
     await tw(3, k => { gift.position.set(.2 + Math.sin(k * 9) * .35 * (1 - k), lerp(y0, 0, k), lerp(z0, 2.7, out(ramp(0, .5, k)))); gift.rotation.z = Math.sin(k * 9 + 1) * .16 * (1 - k); }, k => k < .15 ? k * k * 3.2 : lerp(.072, 1, (k - .15) / .85));
     gift.rotation.z = 0; tone(90, .25, .4, 0, 'sine'); noise(.25, 700, 200, .25); burstSnow(); tw(.5, k => { const s = Math.sin(k * Math.PI) * .16; box.scale.set(1 + s, 1 - s, 1 + s); lid.position.y = .82 * (1 - s); }, lin); await tw(.8, k => { chute.scale.set(1 + k * .2, Math.max(.01, 1 - k), 1 + k * .2); chute.position.x = k * 1.2; }); chute.visible = false; chute.position.x = 0; landed();
   }
-  await Promise.all([pass, down, img]); santa.visible = false; state = 'gift'; busy = false; tip('Tap it. It might be stuck.'); go('Shake it');
+  const ok = (await Promise.all([pass, down, img]))[2]; santa.visible = false; if (!ok) { gift.visible = false; await goView('isle'); ready(); tip('The sled lost its signal. Check your internet and call again.'); return; } state = 'gift'; busy = false; tip('Tap it. It might be stuck.'); go('Shake it');
 }
 const burstSnow = () => { const p = gift.position; for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, j = ci++ % CN; bits[j] = { l: .8, x: p.x, y: .1, z: p.z, vx: Math.cos(a) * 1.8, vy: 1.4, vz: Math.sin(a) * 1.8, r: i }; conf.setColorAt(j, C('#ffffff')); } conf.instanceColor.needsUpdate = true; };
 async function shake() {
@@ -199,7 +248,7 @@ async function open() {
   state = 'open'; go(); tip(''); paint(await load(now.pic), now.quote); fly = 0; card.visible = true; placeCard();
   chime([523, 659, 784, 1047, 1319], .12, .07); noise(.6, 400, 4000, .25); burst(V(gift.position.x, 1, gift.position.z), 90, 4.6);
   tw(1.1, k => { lid.position.set(k * 1.5, .82 + Math.sin(k * 2.3) * 2.1, -k * 1.6); lid.rotation.set(-k * 5, 0, -k * 4); }, lin); tw(.5, k => { beam.material.opacity = k * .9; });
-  await tw(2.6, k => { fly = k; }, lin); tw(.5, k => { beam.material.opacity = .9 * (1 - k); }); tip(''); $('read').textContent = now.quote; $('after').hidden = false; state = 'result'; busy = false;
+  await tw(2.6, k => { fly = k; }, lin); tw(.5, k => { beam.material.opacity = .9 * (1 - k); }); tip(''); $('read').textContent = now.quote.replace(' | ', ', from '); $('after').hidden = false; state = 'result'; busy = false;
 }
 async function again() {
   if (state !== 'result' || busy) return; busy = true; $('after').hidden = true; const s = card.scale.x, y = card.position.clone(); state = 'leave'; noise(.3, 1500, 500, .15); const upv = V(0, 1, 0).applyQuaternion(cam.quaternion);
@@ -237,6 +286,8 @@ function frame(ms) {
   bulbs.forEach((m, i) => { m.emissiveIntensity = .55 + .4 * Math.sin(t * (1.6 + cheer * 9) * (live || .3) + i * 1.7) + cheer * .6; }); tree.rotation.z = Math.sin(cheer * 22) * .035 * cheer; star.rotation.y = t * .9 * live; starH.material.opacity = .65 + .2 * Math.sin(t * 2);
   man.position.y = Math.abs(Math.sin(hop * Math.PI * 2)) * .55 * hop; man.rotation.y = -.35 + hop * TAU; head.rotation.z = Math.sin(t * 1.3) * .07 * live; door.position.x = Math.sin(knock * 40) * .02 * knock;
   if (!sulk) pa += dt * .16 * live; pen.position.set(Math.cos(pa) * 4.35, 0, Math.sin(pa) * 4.35); pen.rotation.set(0, sulk ? yaw : -pa, sulk ? 0 : Math.sin(t * 7) * .13 * live);
+  honk += dt; const hk = Math.max(Math.sin(ramp(0, .24, honk) * Math.PI), Math.sin(ramp(.28, .78, honk) * Math.PI)); beak.scale.set(1 + hk * .15, 1 + hk * .45, 1 + hk * .15); beak.position.z = .23 + hk * .035; pen.scale.set(1 - hk * .08, 1 + hk * .12, 1 - hk * .08);
+  moveMinis(dt, t);
   puffs.forEach((p, i) => { const k = (t * .22 * (live || .2) + i / 5) % 1; p.position.set(.55 + Math.sin(k * 5 + i) * .12 + k * .4, 2.55 + k * 1.7, -.35); p.scale.setScalar(.5 + k * 1.5); p.material.opacity = .75 * (1 - k); });
   if (santa.visible) deer.forEach((d, i) => { d.position.y = .1 + Math.sin(t * 9 + i * 1.4) * .08; d.userData.legs.forEach((l, j) => { l.rotation.z = Math.sin(t * 12 + i + j * 1.6) * .55; }); });
   if (live) { for (let i = 0; i < SN; i++) { sp[i * 3 + 1] -= dt * (.45 + i % 5 * .1); sp[i * 3] += Math.sin(t + i) * dt * .12; if (sp[i * 3 + 1] < -4) sp[i * 3 + 1] = 10; } sg.attributes.position.needsUpdate = true; }

@@ -5,6 +5,7 @@
 <title>Santa has something for you</title>
 <meta name="description" content="Call Santa, catch your present, and see which quote and picture you get.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="camera/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Outfit:wght@500;600&display=swap">
 <style>
 :root{color-scheme:dark;--night:#1d1b4b;--berry:#d02f4e;--snow:#fff8f0;--fat:"Bagel Fat One",system-ui,sans-serif;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
@@ -23,7 +24,8 @@ dialog :focus-visible{outline-color:var(--night)}
 h1{position:fixed;left:16px;right:16px;top:calc(68px + var(--st));margin:0;text-align:center;font:400 clamp(44px,9.5vmin,84px)/.95 var(--fat);pointer-events:none;text-shadow:0 4px 24px rgba(29,27,75,.55);transition:opacity .5s,transform .5s}
 h1.off{opacity:0;transform:translateY(-24px)}
 #foot{position:fixed;left:16px;right:16px;bottom:calc(22px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:none;z-index:2}
-#foot button{pointer-events:auto}
+#foot button,#foot .btn{pointer-events:auto}
+#acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 #tip{margin:0;text-align:center;font-weight:600;max-width:36ch;text-wrap:balance;text-shadow:0 1px 10px var(--night),0 0 3px var(--night)}
 #after{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;animation:in .5s both}
 #hello{position:fixed;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:24px;background:rgba(29,27,75,.8);transition:opacity .8s;overflow:auto}
@@ -39,7 +41,7 @@ dialog .alt{background:#e4dcf2}dialog .alt:hover{background:#d5caea}
 dialog::backdrop{background:rgba(20,18,55,.85)}
 dialog img{display:block;margin:0 auto 12px;height:min(58dvh,560px);max-width:100%;object-fit:contain;border-radius:14px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 dialog p{margin:0 0 14px}dialog div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-@media(max-width:480px){#after{gap:10px}#after button{font-size:17px;padding:14px 16px}}
+@media(max-width:480px){#after{gap:10px}#after button,#after .btn{font-size:17px;padding:14px 16px}}
 @media(max-height:560px){h1{top:12px;font-size:38px}#foot{bottom:10px;gap:8px}}
 @media(prefers-reduced-motion:reduce){#hello p,#hello button,#after{animation:none}}
 </style>
@@ -51,8 +53,8 @@ dialog p{margin:0 0 14px}dialog div{display:flex;gap:10px;justify-content:center
 <p class="sr" id="read" aria-live="polite"></p>
 <div id="foot">
   <p id="tip" aria-live="polite"></p>
-  <button id="go" hidden></button>
-  <div id="after" hidden><button id="again">Another present</button><button class="alt" id="save">Save to story</button></div>
+  <div id="acts"><button id="go" hidden></button><a class="btn alt" id="camlink" href="camera/index.html" hidden>Open my camera</a></div>
+  <div id="after" hidden><button id="again">Another present</button><button class="alt" id="save">Save to story</button><a class="btn alt" href="camera/index.html">Your camera</a></div>
 </div>
 <div id="hello"><div>
   <p>You made it through this whole year.</p>

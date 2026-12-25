@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keepsake, a camera for you</title>
+<meta name="description" content="A little old camera, as a gift. Take photos and videos that already look like memories.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d1b4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Keepsake">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Outfit:wght@500;600&family=Reenie+Beanie&family=VT323&display=swap">
+<style>
+:root{color-scheme:dark;--night:#1d1b4b;--berry:#d02f4e;--snow:#fff8f0;--gold:#ffd257;--body:#e3a92b;--on:#1d1b4b;--fat:"Bagel Fat One",system-ui,sans-serif;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--night);color:var(--snow);font:500 17px/1.45 Outfit,"Segoe UI",sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button,.btn{font:400 19px/1.1 var(--fat);color:#fff;background:var(--berry);border:0;border-radius:999px;padding:14px 24px;min-height:50px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:transform .12s,background .15s}
+button:hover,.btn:hover{background:#b8213f}button:active,.btn:active{transform:scale(.95)}button:disabled{opacity:.45;cursor:default}
+.alt{background:#e4dcf2;color:var(--night)}.alt:hover{background:#d5caea}
+.link{background:none;color:inherit;font:600 16px/1.2 Outfit,sans-serif;text-decoration:underline;text-underline-offset:4px;padding:10px;min-height:44px}.link:hover{background:none}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+
+/* the letter */
+#gift{position:fixed;inset:0;z-index:5;overflow:auto;background:linear-gradient(#221f57,#7d3f86 60%,#ff9c86);display:grid;place-items:center;padding:calc(24px + var(--st)) 18px calc(28px + var(--sb));transition:opacity .6s,transform .6s}
+#gift.off{opacity:0;transform:scale(1.06);pointer-events:none}
+#gift>div{max-width:440px;text-align:center}
+#gift svg.hero{width:min(66vw,250px);display:block;margin:0 auto;filter:drop-shadow(0 18px 26px rgba(20,16,60,.45));animation:pop .9s cubic-bezier(.2,1.5,.4,1) both}
+#gift h1{font:400 clamp(34px,9.4vw,46px)/1.04 var(--fat);margin:14px 0 16px;text-wrap:balance}
+#letter{background:#fffaf3;color:var(--night);border-radius:20px;padding:22px 22px 8px;text-align:left;margin:0 0 20px;box-shadow:0 18px 40px rgba(20,16,60,.3)}
+#letter p{margin:0 0 14px}
+@keyframes pop{from{transform:translateY(60px) scale(.4) rotate(-14deg);opacity:0}}
+.note{background:rgba(29,27,75,.72);border-radius:16px;padding:16px;margin:0 0 18px;text-align:left}
+.note p{margin:0 0 10px}.note div{display:flex;flex-wrap:wrap;gap:10px}
+
+/* the camera */
+#cam{height:100dvh;max-width:560px;margin:0 auto;display:grid;grid-template:auto minmax(0,1fr) auto auto auto/minmax(0,1fr);gap:10px;padding:calc(10px + var(--st)) 12px calc(12px + var(--sb));color:var(--on);background-color:var(--body);background-image:radial-gradient(rgba(0,0,0,.13) 1px,transparent 1.5px),radial-gradient(rgba(255,255,255,.12) 1px,transparent 1.5px);background-size:7px 7px;background-position:0 0,3.5px 3.5px;transition:background-color .35s}
+#plate{display:flex;align-items:center;gap:4px}
+#name{flex:1;border:0;background:none;color:inherit;font:400 21px/1.05 var(--fat);margin:0 0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool{background:none;color:inherit;padding:0;width:52px;min-height:48px;border-radius:14px;display:flex;flex-direction:column;gap:2px;font:600 12px/1.1 Outfit,sans-serif}
+.tool:hover{background:rgba(0,0,0,.1)}.tool[aria-pressed=true]{background:var(--night);color:var(--gold)}
+.tool svg,#flip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#finder{position:relative;display:grid;place-items:center;overflow:hidden;background:#0c0b12;border-radius:22px;box-shadow:inset 0 0 0 5px #17151f,0 2px 0 rgba(255,255,255,.3)}
+#out{width:100%;height:100%;object-fit:contain;padding:8px;display:block;border-radius:22px}
+#blink{position:absolute;inset:0;background:#0c0b12;opacity:0;pointer-events:none}#blink.on{animation:bl .28s}
+@keyframes bl{0%,60%{opacity:1}}
+#count{position:absolute;font:400 130px/1 var(--fat);color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#rec{position:absolute;top:18px;left:20px;background:#0c0b12;color:#fff;border-radius:999px;padding:5px 12px;font-weight:600;font-variant-numeric:tabular-nums}#rec::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4a4a;margin-right:8px}
+#msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px;color:var(--snow);background:#0c0b12;overflow:auto}
+#msg p{margin:0;max-width:32ch}
+#toast{position:absolute;bottom:18px;left:18px;right:18px;margin:auto;width:fit-content;max-width:calc(100% - 36px);background:var(--snow);color:var(--night);padding:9px 16px;border-radius:14px;font-weight:600;text-align:center;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}#toast.on{opacity:1;transform:none}
+#strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:4px 12px;scroll-padding:0 40%}#strip::-webkit-scrollbar{display:none}
+#strip button{flex:0 0 84px;flex-direction:column;gap:3px;background:none;color:inherit;font:600 13px/1.1 Outfit,sans-serif;padding:6px 2px 7px;border-radius:16px;white-space:nowrap}
+#strip button:hover{background:rgba(0,0,0,.08)}#strip button[aria-checked=true]{background:var(--night);color:var(--snow)}
+#strip svg{width:52px;height:38px}
+#mode{justify-self:center;display:flex;background:rgba(0,0,0,.16);border-radius:999px;padding:3px}
+#mode button{background:none;color:inherit;font:600 15px/1 Outfit,sans-serif;min-height:38px;padding:0 20px}#mode button[aria-pressed=true]{background:var(--night);color:var(--snow)}
+#row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+#shut{width:84px;height:84px;padding:0;border-radius:50%;background:var(--berry);border:6px solid var(--snow);box-shadow:0 5px 0 rgba(0,0,0,.3),inset 0 -6px 0 rgba(0,0,0,.18);transition:.1s}
+#shut:hover{background:var(--berry)}#shut:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.3)}#shut.rec{border-radius:26px}
+#rollb,#flip{justify-self:center;width:62px;height:62px;padding:0;border-radius:16px;background:var(--night);color:var(--snow);overflow:hidden;position:relative;font:600 14px/1.1 Outfit,sans-serif}
+#rollb img,#rollb video{width:100%;height:100%;object-fit:cover}#rollb:has(img){border:3px solid var(--snow)}
+#flash{position:fixed;inset:0;z-index:9;background:#fff;pointer-events:none}
+
+dialog{border:0;border-radius:24px;padding:18px;background:var(--snow);color:var(--night);width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto}
+dialog::backdrop{background:rgba(20,18,55,.88)}
+dialog h2{font:400 27px/1.1 var(--fat);margin:0}dialog p{margin:10px 0 14px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#media{display:grid;place-items:center;margin-bottom:12px}#media img,#media video{max-width:100%;max-height:62dvh;border-radius:10px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;box-shadow:0 8px 24px rgba(29,27,75,.25)}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#grid button{padding:0;border-radius:10px;aspect-ratio:3/4;overflow:hidden;background:#ded5ea;position:relative}#grid img{width:100%;height:100%;object-fit:cover}
+#grid span{position:absolute;left:6px;bottom:6px;font:600 12px/1 Outfit,sans-serif;background:var(--night);padding:4px 7px;border-radius:8px}
+ol{padding-left:22px;margin:0 0 16px}li{margin:6px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(orientation:landscape) and (max-height:620px){#cam{max-width:none;grid-template:auto auto auto 1fr/minmax(0,1fr) 330px;padding:8px calc(12px + env(safe-area-inset-right,0px)) 8px calc(12px + env(safe-area-inset-left,0px));gap:6px 12px}#finder{grid-row:1/-1;grid-column:1}#plate,#strip,#mode,#row{grid-column:2}#strip{margin:0;padding:2px}#row{align-self:center}#shut{width:70px;height:70px}}
+@media(max-height:700px) and (orientation:portrait){#cam{gap:7px}#shut{width:72px;height:72px}#strip svg{width:42px;height:30px}#strip button{padding:4px 2px 5px;min-height:0}}
+@media(prefers-reduced-motion:reduce){#gift svg.hero,#blink.on{animation:none}#gift,#cam,#toast{transition:none}}
+</style>
+</head>
+<body>
+<main id="cam" inert>
+  <div id="plate">
+    <button id="name" class="link" style="text-decoration:none;justify-content:flex-start"></button>
+    <button class="tool" id="fl" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z"/></svg>Flash</button>
+    <button class="tool" id="ti" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>Timer</span></button>
+    <button class="tool" id="da" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v5M16 2v5"/></svg>Date</button>
+    <button class="tool" id="more"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M2 9h20M12 9C8 9 6 3 9 3s3 6 3 6 0-6 3-6 1 6-3 6"/></svg>Gift</button>
+  </div>
+  <div id="finder">
+    <canvas id="out" width="720" height="960" aria-label="Viewfinder"></canvas>
+    <div id="blink"></div><div id="count" aria-live="assertive"></div><div id="rec" hidden>0:00</div>
+    <div id="msg" hidden><p></p><button id="retry">Try again</button><button class="alt" id="pick2">Use a photo I already have</button></div>
+    <div id="toast" role="status"></div>
+  </div>
+  <div id="strip" role="radiogroup" aria-label="Choose a camera"></div>
+  <div id="mode"><button data-m="photo" aria-pressed="true">Photo</button><button data-m="video" aria-pressed="false">Video</button></div>
+  <div id="row"><button id="rollb" aria-label="Open your film roll">Roll</button><button id="shut" aria-label="Take a photo"></button><button id="flip" aria-label="Switch between front and back camera"><svg viewBox="0 0 24 24" style="width:28px;height:28px"><path d="M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5"/></svg></button></div>
+</main>
+
+<section id="gift"><div>
+  <div id="hero"></div>
+  <h1>This one is for keeps.</h1>
+  <div class="note" id="inapp" hidden><p><b>Open this in your real browser first.</b> The camera and saving often don’t work inside other apps. Tap the ••• or share icon, then “Open in browser”.</p><div><a class="btn alt" id="chrome" hidden>Open in Chrome</a><button class="alt" id="copy">Copy the link</button></div></div>
+  <div id="letter">
+    <p>I wanted to give you something you can use long after Christmas is over, so here is a camera.</p>
+    <p>The best parts of a year are small. A dinner that ran too late. A friend laughing with their eyes closed. Nobody tells you it’s a memory while it’s happening.</p>
+    <p>This camera is old on purpose. It has grain, light leaks and slightly wrong colours, because that is how remembering looks.</p>
+    <p>So take it to the people you love, and press the button more often than you think you should. One day these will be the good old days, and you will have kept them.</p>
+  </div>
+  <button id="open">Open my camera</button>
+  <p style="font-size:15px;margin:14px 0 0">Your photos and videos stay on your phone. Nothing is uploaded.</p>
+</div></section>
+
+<dialog id="roll"><div class="head"><h2>Your film roll</h2><button class="alt" data-x>Close</button></div><p id="rolltip"></p><div id="grid"></div></dialog>
+<dialog id="view"><div id="media"></div><p id="vtip" style="text-align:center"></p><div class="acts"><button id="save">Save to phone</button><button class="alt" id="share">Share</button><button class="alt" id="del">Delete</button><button class="alt" data-x>Close</button></div></dialog>
+<dialog id="info"><div class="head"><h2>Keep the camera</h2><button class="alt" data-x>Close</button></div><div id="how"></div><div class="acts"><button id="inst" hidden>Install the camera</button><button class="alt" id="pick">Use a photo I already have</button><button class="alt" id="again">Read the letter again</button></div></dialog>
+<input type="file" id="file" accept="image/*" class="sr" tabindex="-1" aria-hidden="true">
+<script src="camera.js"></script>
+</body>
+</html>
