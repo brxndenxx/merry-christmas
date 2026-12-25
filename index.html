@@ -25,7 +25,8 @@ h1{position:fixed;left:16px;right:16px;top:calc(68px + var(--st));margin:0;text-
 h1.off{opacity:0;transform:translateY(-24px)}
 #foot{position:fixed;left:16px;right:16px;bottom:calc(22px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:none;z-index:2}
 #foot button,#camlink:focus{pointer-events:auto}
-#more{background:#ffd257;color:var(--night);visibility:hidden}#more:hover{background:#ffe08a}#more.on{visibility:visible;animation:in .5s both,nudge 2.2s 1s infinite}
+#more{background:#ffd257;color:var(--night);animation:show .5s 1s both,nudge 2.2s 2.2s infinite}
+@keyframes show{from{visibility:hidden;opacity:0;transform:translateY(14px)}to{visibility:visible}}#more:hover{background:#ffe08a}
 @keyframes nudge{0%,70%,100%{rotate:0deg;scale:1}78%{rotate:-3deg;scale:1.06}86%{rotate:3deg;scale:1.06}93%{rotate:-1.5deg}}
 #flash{position:fixed;inset:0;z-index:8;background:#fff;opacity:0;pointer-events:none;transition:opacity .22s}#flash.on{opacity:1}
 #tip{margin:0;text-align:center;font-weight:600;max-width:36ch;text-wrap:balance;text-shadow:0 1px 10px var(--night),0 0 3px var(--night)}
@@ -45,7 +46,7 @@ dialog img{display:block;margin:0 auto 12px;height:min(58dvh,560px);max-width:10
 dialog p{margin:0 0 14px}dialog div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 @media(max-width:480px){#after,#after div{gap:10px}#after div button{font-size:17px;padding:14px 16px}}
 @media(max-height:560px){h1{top:12px;font-size:38px}#foot{bottom:10px;gap:8px}#after{flex-direction:row}}
-@media(prefers-reduced-motion:reduce){#hello p,#hello button,#after,#more.on{animation:none}}
+@media(prefers-reduced-motion:reduce){#hello p,#hello button,#after,#more{animation:none}}
 </style>
 </head>
 <body>
@@ -66,9 +67,15 @@ dialog p{margin:0 0 14px}dialog div{display:flex;gap:10px;justify-content:center
   <button id="start" disabled>Waking Santa up…</button>
 </div></div>
 <dialog id="story"><img id="shot" alt="Your picture and quote, sized for an Instagram story"><p id="how">Press and hold the picture to save it, or use the button.</p><div><a class="btn" id="dl" download="my-christmas-present.jpg">Save picture</a><button class="alt" id="close">Close</button></div></dialog>
+<script>
+/* If a newer version is online than the copy this browser saved, load the newer one. */
+const BUILD = '1225213547';
+async function fresh() { try { const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' }), v = (await r.text()).trim(); if (r.ok && /^\d{6,12}$/.test(v) && v !== BUILD && !location.search.includes(v) && !document.getElementById('hello').classList.contains('off')) location.replace(location.pathname + '?' + v + location.hash); } catch (e) {} }
+fresh(); addEventListener('pageshow', e => { if (e.persisted) fresh(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) fresh(); });
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="photos.js?v=12252120"></script>
-<script src="quotes.js?v=12252120"></script>
-<script src="main.js?v=12252120"></script>
+<script src="photos.js?v=1225213547"></script>
+<script src="quotes.js?v=1225213547"></script>
+<script src="main.js?v=1225213547"></script>
 </body>
 </html>
